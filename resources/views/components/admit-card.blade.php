@@ -35,43 +35,55 @@
 
     <div class="admit-card-frame">
         <article class="admit-card" aria-label="Admit card for {{ $student->name }}">
+            {{-- আপনার টেমপ্লেট ফাইলের নাম .png হলে নিচের .jpg এর জায়গায় .png দিন --}}
             <img class="admit-card__template" src="{{ asset('images/admit-card-template.jpg') }}" alt="">
 
+            {{-- Serial No. --}}
             <p class="admit-card__serial">
-                <span class="sr-only">Serial No.</span>{{ $formattedSerial ?: '—' }}
+                Serial No. <span class="admit-card__serial-value">{{ $formattedSerial ?: '—' }}</span>
             </p>
 
+            {{-- Left Side Student Details --}}
             <dl class="admit-card__student-details" aria-label="Student information">
                 <div>
-                    <dt class="sr-only">Name of the Institute</dt>
+                    <dt>Name of the Institute</dt>
+                    <span class="colon">:</span>
                     <dd>{{ $student->branch?->name ?? $student->institute_name ?? $instituteName ?? '—' }}</dd>
                 </div>
                 <div>
-                    <dt class="sr-only">Name of the Student</dt>
+                    <dt>Name of the Student</dt>
+                    <span class="colon">:</span>
                     <dd>{{ $student->name ?? '—' }}</dd>
                 </div>
                 <div>
-                    <dt class="sr-only">Father's Name</dt>
+                    <dt>Father's Name</dt>
+                    <span class="colon">:</span>
                     <dd>{{ $student->father_name ?? '—' }}</dd>
                 </div>
                 <div>
-                    <dt class="sr-only">Mother's Name</dt>
+                    <dt>Mother's Name</dt>
+                    <span class="colon">:</span>
                     <dd>{{ $student->mother_name ?? '—' }}</dd>
                 </div>
                 <div>
-                    <dt class="sr-only">Date of Birth</dt>
+                    <dt>Date of Birth</dt>
+                    <span class="colon">:</span>
                     <dd>{{ $formattedDob }}</dd>
                 </div>
                 <div>
-                    <dt class="sr-only">Session</dt>
+                    <dt>Session</dt>
+                    <span class="colon">:</span>
                     <dd>{{ $student->session ?? '—' }}</dd>
                 </div>
             </dl>
 
-            <div class="admit-card__subject-name">
-                <span class="sr-only">Subject Name</span>{{ $student->course?->name ?? '—' }}
+            {{-- Subject Name --}}
+            <div class="admit-card__subject-block">
+                <p class="admit-card__subject-label">Subject Name:</p>
+                <p class="admit-card__subject-name">{{ $student->course?->name ?? '—' }}</p>
             </div>
 
+            {{-- Student Photo --}}
             <figure class="admit-card__photo">
                 @if ($studentPhotoUrl)
                     <img src="{{ $studentPhotoUrl }}" alt="Photo of {{ $student->name }}">
@@ -85,33 +97,34 @@
                 @endif
             </figure>
 
+            {{-- Right Side Exam Details --}}
             <dl class="admit-card__exam-details" aria-label="Examination information">
-                <div class="admit-card__exam-number admit-card__exam-roll">
-                    <dt class="sr-only">Roll.No</dt>
+                <div class="admit-card__exam-box-row">
+                    <dt>Roll.No :</dt>
                     <dd>{{ $student->roll_number ?? '—' }}</dd>
                 </div>
-                <div class="admit-card__exam-number admit-card__exam-reg">
-                    <dt class="sr-only">Reg.No</dt>
+                <div class="admit-card__exam-box-row">
+                    <dt>Reg.No :</dt>
                     <dd>{{ $student->registration_number ?? '—' }}</dd>
                 </div>
-                <div class="admit-card__exam-gender">
-                    <dt class="sr-only">Sex</dt>
+                <div class="admit-card__exam-text-row">
+                    <dt>Sex:</dt>
                     <dd>{{ $student->gender ?? '—' }}</dd>
                 </div>
-                <div class="admit-card__examinee-type">
-                    <dt class="sr-only">Type of the Examinee</dt>
+                <div class="admit-card__exam-text-row">
+                    <dt>Type of the Examinee :</dt>
                     <dd>{{ $examineeType ?? '—' }}</dd>
                 </div>
             </dl>
 
+            {{-- QR Code --}}
             <a class="admit-card__qr" href="{{ $qrUrl }}" aria-label="Open institute website">
                 <img src="{{ $qrCode }}" alt="QR code for {{ $qrUrl }}">
                 <span>Scan to Verify</span>
             </a>
 
-            <p class="admit-card__printing-date">
-                Printing Date: {{ $printedAt->format('j M Y') }}
-            </p>
+            {{-- Printing Date --}}
+            <p class="admit-card__printing-date">Printing Date: {{ $printedAt->format('j M Y') }}</p>
         </article>
     </div>
 
@@ -146,6 +159,17 @@
             const studentName = @json($student->name ?? 'Student');
             const cleanName = String(studentName).replace(/[^a-zA-Z0-9]/g, '_');
 
+            async function waitForImages(container) {
+                const imgs = Array.from(container.querySelectorAll('img'));
+                await Promise.all(imgs.map(img => {
+                    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+                    return new Promise(resolve => {
+                        img.addEventListener('load', resolve, { once: true });
+                        img.addEventListener('error', resolve, { once: true });
+                    });
+                }));
+            }
+
             function fallbackJsPDF(element, filename, finish) {
                 if (typeof html2canvas !== 'undefined') {
                     html2canvas(element, {
@@ -172,7 +196,7 @@
                 }
             }
 
-            function downloadPDF(btnElement) {
+            async function downloadPDF(btnElement) {
                 if (!docEl) return;
 
                 const originalHTML = btnElement.innerHTML;
@@ -184,6 +208,8 @@
                     <span>PDF তৈরি হচ্ছে...</span>
                 `;
                 btnElement.disabled = true;
+
+                await waitForImages(docEl);
 
                 const filename = `AdmitCard_${cleanName}.pdf`;
                 const finish = () => {
@@ -209,7 +235,7 @@
                 }
             }
 
-            function downloadImage(btnElement) {
+            async function downloadImage(btnElement) {
                 if (!docEl) return;
 
                 const originalHTML = btnElement.innerHTML;
@@ -221,6 +247,8 @@
                     <span>ছবি তৈরি হচ্ছে...</span>
                 `;
                 btnElement.disabled = true;
+
+                await waitForImages(docEl);
 
                 const filename = `AdmitCard_${cleanName}.jpg`;
 

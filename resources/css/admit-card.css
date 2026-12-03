@@ -100,18 +100,18 @@
     white-space: nowrap;
 }
 
-/* Subject Name (দাগ ছাড়া নিখুঁত পজিশন) */
+/* Subject Name + নিচের অনুভূমিক দাগ */
 .admit-card__subject-block {
     position: absolute;
     z-index: 1;
     top: 63.8%;
     left: 8.2%;
-    width: 46%;
+    width: 85.5%;
     display: flex;
     flex-direction: column;
     gap: clamp(0.16rem, 0.35vw, 0.35rem);
-    padding-bottom: 0;
-    border-bottom: none;
+    padding-bottom: clamp(0.28rem, 0.5vw, 0.5rem);
+    border-bottom: 1.5px solid #475569;
     font-size: clamp(0.76rem, 1.3vw, 1.08rem);
     font-weight: 700;
     line-height: 1.2;
@@ -233,7 +233,7 @@
     white-space: nowrap;
 }
 
-/* QR Code (Scanner) আরও নিচে, দাগ ছাড়া */
+/* QR Code (Scanner) */
 .admit-card__qr {
     position: absolute;
     z-index: 1;

@@ -104,7 +104,7 @@
 .admit-card__subject-block {
     position: absolute;
     z-index: 1;
-    top: 63.8%;
+    top: 65.8%;
     left: 7.2%;
     width: 85.6%;
     display: flex;
@@ -137,8 +137,8 @@
 .admit-card__photo {
     position: absolute;
     z-index: 1;
-    top: 23.6%;
-    left: 81.9%;
+    top: 25.6%;
+    left: 80.0%;
     width: 11.4%;
     height: 19.6%;
     margin: 0;
@@ -244,8 +244,8 @@
 .admit-card__qr {
     position: absolute;
     z-index: 1;
-    top: 75.5%;
-    left: 58.6%;
+    top: 76.5%;
+    left: 57.6%;
     width: 8.6%;
     padding-bottom: 0;
     border: none !important;

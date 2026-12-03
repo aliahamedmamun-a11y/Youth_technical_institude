@@ -130,8 +130,8 @@
 .admit-card__photo {
     position: absolute;
     z-index: 1;
-    top: 23.6%;
-    left: 81.9%;
+    top: 25.6%;
+    left: 80.9%;
     width: 11.4%;
     height: 19.6%;
     margin: 0;
@@ -181,8 +181,8 @@
 .admit-card__exam-details {
     position: absolute;
     z-index: 1;
-    top: 47.6%;
-    left: 69.2%;
+    top: 49.6%;
+    left: 68.2%;
     width: 24.5%;
     margin: 0;
     display: flex;
@@ -237,8 +237,8 @@
 .admit-card__qr {
     position: absolute;
     z-index: 1;
-    top: 75.5%;
-    left: 58.6%;
+    top: 77.5%;
+    left: 57.6%;
     width: 8.6%;
     padding-bottom: 0;
     border: none !important;

@@ -35,8 +35,8 @@
 
     <div class="admit-card-frame">
         <article class="admit-card" aria-label="Admit card for {{ $student->name }}">
-            {{-- আপনার টেমপ্লেট ফাইলের নাম .png হলে নিচের .jpg এর জায়গায় .png দিন --}}
-            <img class="admit-card__template" src="{{ asset('images/admit-card-template.jpg') }}" alt="">
+            {{-- public/images/admit-card-template.png লোড করা হচ্ছে --}}
+            <img class="admit-card__template" src="{{ asset('images/admit-card-template.png') }}" crossorigin="anonymous" alt="">
 
             {{-- Serial No. --}}
             <p class="admit-card__serial">
@@ -86,7 +86,7 @@
             {{-- Student Photo --}}
             <figure class="admit-card__photo">
                 @if ($studentPhotoUrl)
-                    <img src="{{ $studentPhotoUrl }}" alt="Photo of {{ $student->name }}">
+                    <img src="{{ $studentPhotoUrl }}" crossorigin="anonymous" alt="Photo of {{ $student->name }}">
                 @else
                     <div class="admit-card__photo-placeholder" aria-label="Student photo not available">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -119,7 +119,7 @@
 
             {{-- QR Code --}}
             <a class="admit-card__qr" href="{{ $qrUrl }}" aria-label="Open institute website">
-                <img src="{{ $qrCode }}" alt="QR code for {{ $qrUrl }}">
+                <img src="{{ $qrCode }}" crossorigin="anonymous" alt="QR code for {{ $qrUrl }}">
                 <span>Scan to Verify</span>
             </a>
 

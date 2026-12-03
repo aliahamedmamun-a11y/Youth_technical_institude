@@ -41,13 +41,13 @@
 .admit-card__serial {
     position: absolute;
     z-index: 1;
-    top: 35.8%;
-    left: 6.2%;
-    width: 30%;
+    top: 37.8%;
+    left: 8.2%;
+    width: 32%;
     margin: 0;
-    font-size: clamp(0.8rem, 1.35vw, 1.12rem);
+    font-size: clamp(0.78rem, 1.32vw, 1.1rem);
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.15;
     color: #000000;
     white-space: nowrap;
 }
@@ -57,26 +57,26 @@
     margin-left: 0.25rem;
 }
 
-/* Student Details */
+/* Student Details (Institute, Name, Father, Mother, DOB, Session) */
 .admit-card__student-details {
     position: absolute;
     z-index: 1;
-    top: 41.2%;
-    left: 6.2%;
-    width: 63%;
+    top: 42.4%;
+    left: 8.2%;
+    width: 61%;
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: clamp(0.28rem, 0.68vw, 0.72rem);
-    font-size: clamp(0.78rem, 1.35vw, 1.12rem);
+    gap: clamp(0.24rem, 0.58vw, 0.62rem);
+    font-size: clamp(0.76rem, 1.3vw, 1.08rem);
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.15;
     color: #000000;
 }
 
 .admit-card__student-details > div {
     display: grid;
-    grid-template-columns: 30% 4% 66%;
+    grid-template-columns: 31% 4% 65%;
     align-items: baseline;
     min-width: 0;
 }
@@ -104,15 +104,15 @@
 .admit-card__subject-block {
     position: absolute;
     z-index: 1;
-    top: 66.2%;
-    left: 6.2%;
-    width: 55%;
+    top: 63.2%;
+    left: 8.2%;
+    width: 46%;
     display: flex;
     flex-direction: column;
-    gap: clamp(0.18rem, 0.45vw, 0.45rem);
-    font-size: clamp(0.78rem, 1.35vw, 1.12rem);
+    gap: clamp(0.14rem, 0.3vw, 0.3rem);
+    font-size: clamp(0.76rem, 1.3vw, 1.08rem);
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.15;
     color: #000000;
 }
 
@@ -128,14 +128,14 @@
 .admit-card__photo {
     position: absolute;
     z-index: 1;
-    top: 25.5%;
-    left: 81.2%;
-    width: 12.6%;
-    height: 20.5%;
+    top: 23.6%;
+    left: 81.9%;
+    width: 11.4%;
+    height: 19.6%;
     margin: 0;
     overflow: hidden;
-    border: 1px solid #cbd5e1;
-    border-radius: clamp(0.1rem, 0.25vw, 0.25rem);
+    border: 1px solid #94a3b8;
+    border-radius: 0.1rem;
     background: #ffffff;
 }
 
@@ -145,9 +145,6 @@
     height: 100%;
     object-fit: cover;
     object-position: center top;
-    color: #000000;
-    font-size: clamp(0.4rem, 0.6vw, 0.6rem);
-    font-weight: 700;
 }
 
 .admit-card__photo-placeholder {
@@ -157,13 +154,13 @@
     justify-content: center;
     width: 100%;
     height: 100%;
-    gap: clamp(0.1rem, 0.25vw, 0.25rem);
+    gap: 0.15rem;
     color: #000000;
     background: #ffffff;
 }
 
 .admit-card__photo-placeholder svg {
-    width: 35%;
+    width: 34%;
     height: auto;
     fill: none;
     stroke: #000000;
@@ -173,31 +170,30 @@
 }
 
 .admit-card__photo-placeholder span {
-    font-size: clamp(0.4rem, 0.55vw, 0.55rem);
+    font-size: clamp(0.38rem, 0.52vw, 0.52rem);
     font-weight: 700;
-    color: #000000;
     text-transform: uppercase;
 }
 
-/* Exam Details (Roll, Reg, Sex, Examinee Type) */
+/* Right Side Exam Details */
 .admit-card__exam-details {
     position: absolute;
     z-index: 1;
-    top: 48.2%;
-    left: 70.5%;
+    top: 47.6%;
+    left: 69.2%;
     width: 24.5%;
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: clamp(0.32rem, 0.72vw, 0.75rem);
-    font-size: clamp(0.75rem, 1.3vw, 1.08rem);
+    gap: clamp(0.26rem, 0.58vw, 0.62rem);
+    font-size: clamp(0.74rem, 1.25vw, 1.05rem);
     font-weight: 700;
     color: #000000;
 }
 
 .admit-card__exam-box-row {
     display: grid;
-    grid-template-columns: 36% 64%;
+    grid-template-columns: 35% 65%;
     align-items: center;
 }
 
@@ -209,9 +205,9 @@
 
 .admit-card__exam-box-row dd {
     margin: 0;
-    padding: clamp(0.15rem, 0.35vw, 0.35rem) 0.4rem;
+    padding: clamp(0.12rem, 0.28vw, 0.3rem) 0.35rem;
     border: 1.2px solid #475569;
-    background: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.9);
     text-align: center;
     font-weight: 700;
     line-height: 1.15;
@@ -223,9 +219,9 @@
 .admit-card__exam-text-row {
     display: flex;
     align-items: baseline;
-    justify-content: center;
+    justify-content: flex-end;
     gap: 0.3rem;
-    text-align: center;
+    padding-right: 0.5rem;
 }
 
 .admit-card__exam-text-row dt,
@@ -239,9 +235,9 @@
 .admit-card__qr {
     position: absolute;
     z-index: 1;
-    top: 72.2%;
-    left: 58.2%;
-    width: 8.8%;
+    top: 68.5%;
+    left: 58.6%;
+    width: 8.6%;
     aspect-ratio: 1;
     overflow: hidden;
     border: none !important;
@@ -264,7 +260,7 @@
     position: absolute;
     z-index: 1;
     bottom: 6.2%;
-    left: 6.2%;
+    left: 8.2%;
     width: 28%;
     margin: 0;
     overflow: hidden;

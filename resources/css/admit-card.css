@@ -100,18 +100,16 @@
     white-space: nowrap;
 }
 
-/* Subject Name + নিচের অনুভূমিক দাগ */
+/* Subject Name - গ্রে-লাইনের নিচে বসানো হয়েছে */
 .admit-card__subject-block {
     position: absolute;
     z-index: 1;
-    top: 63.8%;
+    top: 66.8%;
     left: 8.2%;
-    width: 85.5%;
+    width: 46%;
     display: flex;
     flex-direction: column;
-    gap: clamp(0.16rem, 0.35vw, 0.35rem);
-    padding-bottom: clamp(0.28rem, 0.5vw, 0.5rem);
-    border-bottom: 1.5px solid #475569;
+    gap: clamp(0.28rem, 0.55vw, 0.55rem);
     font-size: clamp(0.76rem, 1.3vw, 1.08rem);
     font-weight: 700;
     line-height: 1.2;
@@ -130,8 +128,8 @@
 .admit-card__photo {
     position: absolute;
     z-index: 1;
-    top: 25.6%;
-    left: 80.9%;
+    top: 23.6%;
+    left: 81.9%;
     width: 11.4%;
     height: 19.6%;
     margin: 0;
@@ -181,8 +179,8 @@
 .admit-card__exam-details {
     position: absolute;
     z-index: 1;
-    top: 49.6%;
-    left: 68.2%;
+    top: 47.6%;
+    left: 69.2%;
     width: 24.5%;
     margin: 0;
     display: flex;
@@ -237,8 +235,8 @@
 .admit-card__qr {
     position: absolute;
     z-index: 1;
-    top: 77.5%;
-    left: 57.6%;
+    top: 75.5%;
+    left: 58.6%;
     width: 8.6%;
     padding-bottom: 0;
     border: none !important;

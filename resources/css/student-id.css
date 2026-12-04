@@ -60,7 +60,7 @@
 /* Front / Top ID Card Section */
 .id-card-photo {
     position: absolute;
-    top: 16.2%;
+    top: 17.5%;
     left: 5.5%;
     width: 24.5%;
     height: 20.2%;
@@ -79,7 +79,7 @@
 
 .id-card-header-badge {
     position: absolute;
-    top: 15.8%;
+    top: 17.5%;
     left: 34.5%;
     background: #1e2f5c;
     color: #ffffff;

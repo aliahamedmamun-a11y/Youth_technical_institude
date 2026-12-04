@@ -61,9 +61,9 @@
 .id-card-photo {
     position: absolute;
     top: 19.5%;
-    left: 5.5%;
+    left: 5.0%;
     width: 20.5%;
-    height: 17.5%;
+    height: 18.0%;
     border: 1.5px solid #1e293b;
     overflow: hidden;
     background: #f8fafc;
@@ -160,7 +160,7 @@
 
 .id-card-qr {
     position: absolute;
-    top: 37.8%;
+    top: 39.0%;
     right: 3.5%;
     width: 13.8%;
     aspect-ratio: 1;
@@ -180,7 +180,7 @@
 .id-card-validity-bar {
     position: absolute;
     top: 47.0%;
-    left: 7.0%;
+    right: 17.0%;
     width: 100%;
     height: 4.5%;
     display: flex;
@@ -224,7 +224,7 @@
 
 .id-terms-body {
     position: absolute;
-    top: 59.6%;
+    top: 61.0%;
     left: 8%;
     width: 84%;
     text-align: center;
@@ -253,8 +253,9 @@
 /* Bottom Contact Bar */
 .id-card-footer-bar {
     position: absolute;
-    bottom: 0.4%;
+    bottom: 0.5%;
     left: 0;
+    background: #1e2f5c;
     width: 100%;
     height: 3.4%;
     display: flex;

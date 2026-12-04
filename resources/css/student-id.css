@@ -272,16 +272,28 @@
     white-space: nowrap;
 }
 
-/* Print Setup */
+/* Direct ID Card Print Setup (No A4) */
 @page {
-    size: A4 portrait;
+    size: 90mm 120mm;
     margin: 0 !important;
     padding: 0 !important;
 }
 
+@page :left {
+    margin: 0 !important;
+}
+
+@page :right {
+    margin: 0 !important;
+}
+
+@page :first {
+    margin: 0 !important;
+}
+
 @media print {
     @page {
-        size: A4 portrait;
+        size: 90mm 120mm;
         margin: 0 !important;
         padding: 0 !important;
     }
@@ -304,8 +316,8 @@
 
     html,
     body {
-        width: 210mm !important;
-        height: 297mm !important;
+        width: 90mm !important;
+        height: 120mm !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
@@ -316,8 +328,8 @@
 
     .student-id-screen {
         min-height: 0 !important;
-        width: 210mm !important;
-        height: 297mm !important;
+        width: 90mm !important;
+        height: 120mm !important;
         margin: 0 !important;
         padding: 0 !important;
         background: #ffffff !important;
@@ -327,10 +339,10 @@
 
     .student-id-frame,
     .student-id-card {
-        width: 210mm !important;
-        height: 297mm !important;
-        max-width: 210mm !important;
-        max-height: 297mm !important;
+        width: 90mm !important;
+        height: 120mm !important;
+        max-width: 90mm !important;
+        max-height: 120mm !important;
         margin: 0 !important;
         padding: 0 !important;
         border-radius: 0 !important;

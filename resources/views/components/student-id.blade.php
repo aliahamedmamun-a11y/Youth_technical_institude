@@ -162,18 +162,27 @@
 
                 if (typeof html2canvas !== 'undefined') {
                     html2canvas(doc, {
-                        scale: 3,
+                        scale: 4,
                         useCORS: true,
                         allowTaint: false,
                         logging: false,
                         imageTimeout: 15000,
                         backgroundColor: '#ffffff'
                     }).then(canvas => {
-                        const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                        const imgData = canvas.toDataURL('image/jpeg', 0.98);
                         const jsPDF = window.jspdf ? window.jspdf.jsPDF : (window.jsPDF ? window.jsPDF : null);
+
                         if (jsPDF) {
-                            const pdf = new jsPDF('portrait', 'mm', 'a4', true);
-                            pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+                            // A4 বাদ দিয়ে সরাসরি ID টেমপ্লেটের নিজস্ব অনুপাতে (90mm x 120mm) PDF তৈরি
+                            const pdfWidth = 90;
+                            const pdfHeight = Math.round((canvas.height / canvas.width) * pdfWidth * 100) / 100;
+                            const pdf = new jsPDF({
+                                orientation: 'portrait',
+                                unit: 'mm',
+                                format: [pdfWidth, pdfHeight],
+                                compress: true
+                            });
+                            pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
                             pdf.save(filename);
                         } else {
                             window.print();
@@ -212,14 +221,14 @@
 
                 if (typeof html2canvas !== 'undefined') {
                     html2canvas(doc, {
-                        scale: 3,
+                        scale: 4,
                         useCORS: true,
                         allowTaint: false,
                         logging: false,
                         imageTimeout: 15000,
                         backgroundColor: '#ffffff'
                     }).then(canvas => {
-                        const imageUri = canvas.toDataURL('image/jpeg', 0.95);
+                        const imageUri = canvas.toDataURL('image/jpeg', 0.98);
                         const link = document.createElement('a');
                         link.download = filename;
                         link.href = imageUri;

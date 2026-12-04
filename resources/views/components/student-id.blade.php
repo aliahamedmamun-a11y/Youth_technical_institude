@@ -132,16 +132,27 @@
         @endif
     </nav>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const doc = document.querySelector('.student-id-card');
+            const cardEl = document.querySelector('.student-id-card');
             const studentName = "{{ addslashes($student->name) }}";
             const cleanName = studentName.replace(/[^a-zA-Z0-9]/g, '_') || 'Student';
 
-            function downloadPDF(btnElement) {
-                if (!doc) return;
+            async function captureCardDataUrl() {
+                // html-to-image আধুনিক Tailwind oklch/lab কালার ক্র্যাশ না করেই উচ্চ-মানের ছবি তৈরি করে
+                return await window.htmlToImage.toJpeg(cardEl, {
+                    quality: 0.98,
+                    pixelRatio: 4,
+                    backgroundColor: '#ffffff',
+                    cacheBust: true,
+                    skipFonts: false
+                });
+            }
+
+            async function downloadPDF(btnElement) {
+                if (!cardEl) return;
 
                 const originalHTML = btnElement.innerHTML;
                 btnElement.innerHTML = `
@@ -149,58 +160,39 @@
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                     </svg>
-                    <span>পিডিএফ তৈরি হচ্ছে...</span>
+                    <span>পিডিএফ ডাউনলোড হচ্ছে...</span>
                 `;
                 btnElement.disabled = true;
 
-                const filename = `StudentID_${cleanName}.pdf`;
+                try {
+                    const imgData = await captureCardDataUrl();
+                    const { jsPDF } = window.jspdf;
 
-                const finish = () => {
+                    // কোনো Print ডায়ালগ না খুলেই সরাসরি ID কার্ডের নিজস্ব সাইজে (90mm x 120mm) PDF তৈরি
+                    const rect = cardEl.getBoundingClientRect();
+                    const pdfWidth = 90;
+                    const pdfHeight = Math.round((rect.height / rect.width) * pdfWidth * 100) / 100;
+
+                    const pdf = new jsPDF({
+                        orientation: 'portrait',
+                        unit: 'mm',
+                        format: [pdfWidth, pdfHeight],
+                        compress: true
+                    });
+
+                    pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+                    pdf.save(`StudentID_${cleanName}.pdf`);
+                } catch (err) {
+                    console.error('Direct PDF generation failed:', err);
+                    alert('PDF তৈরি করতে সমস্যা হয়েছে, অনুগ্রহ করে পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।');
+                } finally {
                     btnElement.innerHTML = originalHTML;
                     btnElement.disabled = false;
-                };
-
-                if (typeof html2canvas !== 'undefined') {
-                    html2canvas(doc, {
-                        scale: 4,
-                        useCORS: true,
-                        allowTaint: false,
-                        logging: false,
-                        imageTimeout: 15000,
-                        backgroundColor: '#ffffff'
-                    }).then(canvas => {
-                        const imgData = canvas.toDataURL('image/jpeg', 0.98);
-                        const jsPDF = window.jspdf ? window.jspdf.jsPDF : (window.jsPDF ? window.jsPDF : null);
-
-                        if (jsPDF) {
-                            // A4 বাদ দিয়ে সরাসরি ID টেমপ্লেটের নিজস্ব অনুপাতে (90mm x 120mm) PDF তৈরি
-                            const pdfWidth = 90;
-                            const pdfHeight = Math.round((canvas.height / canvas.width) * pdfWidth * 100) / 100;
-                            const pdf = new jsPDF({
-                                orientation: 'portrait',
-                                unit: 'mm',
-                                format: [pdfWidth, pdfHeight],
-                                compress: true
-                            });
-                            pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
-                            pdf.save(filename);
-                        } else {
-                            window.print();
-                        }
-                        finish();
-                    }).catch(err => {
-                        console.error('PDF error:', err);
-                        window.print();
-                        finish();
-                    });
-                } else {
-                    window.print();
-                    finish();
                 }
             }
 
-            function downloadImage(btnElement) {
-                if (!doc) return;
+            async function downloadImage(btnElement) {
+                if (!cardEl) return;
 
                 const originalHTML = btnElement.innerHTML;
                 btnElement.innerHTML = `
@@ -208,49 +200,39 @@
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                     </svg>
-                    <span>ছবি তৈরি হচ্ছে...</span>
+                    <span>ছবি ডাউনলোড হচ্ছে...</span>
                 `;
                 btnElement.disabled = true;
 
-                const filename = `StudentID_${cleanName}.jpg`;
-
-                const finish = () => {
+                try {
+                    const imageUri = await captureCardDataUrl();
+                    const link = document.createElement('a');
+                    link.download = `StudentID_${cleanName}.jpg`;
+                    link.href = imageUri;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                } catch (err) {
+                    console.error('Direct Image download failed:', err);
+                    alert('ছবি ডাউনলোড করতে সমস্যা হয়েছে, অনুগ্রহ করে আবার চেষ্টা করুন।');
+                } finally {
                     btnElement.innerHTML = originalHTML;
                     btnElement.disabled = false;
-                };
-
-                if (typeof html2canvas !== 'undefined') {
-                    html2canvas(doc, {
-                        scale: 4,
-                        useCORS: true,
-                        allowTaint: false,
-                        logging: false,
-                        imageTimeout: 15000,
-                        backgroundColor: '#ffffff'
-                    }).then(canvas => {
-                        const imageUri = canvas.toDataURL('image/jpeg', 0.98);
-                        const link = document.createElement('a');
-                        link.download = filename;
-                        link.href = imageUri;
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-                        finish();
-                    }).catch(err => {
-                        console.error('Image error:', err);
-                        finish();
-                    });
-                } else {
-                    finish();
                 }
             }
 
             document.querySelectorAll('[data-download-pdf]').forEach(btn => {
-                btn.addEventListener('click', function () { downloadPDF(this); });
+                btn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    downloadPDF(this);
+                });
             });
 
             document.querySelectorAll('[data-download-image]').forEach(btn => {
-                btn.addEventListener('click', function () { downloadImage(this); });
+                btn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    downloadImage(this);
+                });
             });
         });
     </script>

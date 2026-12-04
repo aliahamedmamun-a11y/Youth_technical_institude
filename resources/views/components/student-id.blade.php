@@ -16,9 +16,9 @@
         }
     }
 
-    $issueDate = $student->issue_date ?? $student->created_at?->format('Y-m-d') ?? '—';
-    $validUntil = $student->valid_until ?? '—';
-    $duration = $student->duration ?? '—';
+    $issueDate = $student->issue_date ?? $student->created_at?->format('Y-m-d') ?? '2026-01-01';
+    $validUntil = $student->valid_until ?? '2026-12-31';
+    $duration = $student->duration ?? '1 Year';
     $instituteName = $student->institute_name ?? 'Bangladesh National Youth Technical Institute';
     $instituteCode = $student->institute_code ?? '198120';
     $contactEmail = $student->contact_email ?? 'info@bnyti-edu.bd';
@@ -83,7 +83,7 @@
                 </div>
 
                 {{-- Terms & Conditions --}}
-                <div class="id-terms-title">TERMS AND CONDITIONS</div>
+                <div class="id-terms-title"><span>TERMS AND CONDITIONS</span></div>
 
                 <div class="id-terms-body">
                     <p>This card is not transferable.</p>

@@ -11,30 +11,31 @@
 
 @media (max-width: 640px) {
     .student-id-screen {
-        padding: 0 .5rem;
+        padding: 0.75rem 0.5rem;
     }
 }
 
 .student-id-frame {
-    width: min(100%, 72rem);
+    width: min(100%, 42rem);
     margin-inline: auto;
     overflow: hidden;
-    background: white;
+    background: #ffffff;
     box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.5);
-    border-radius: 0.75rem;
+    border-radius: 0.5rem;
 }
 
 .student-id-card {
     position: relative;
     width: 100%;
-    aspect-ratio: 297 / 210;
+    aspect-ratio: 3 / 4;
     overflow: hidden;
-    color: #111;
-    background: white;
+    color: #111111;
+    background: #ffffff;
     font-family: 'Times New Roman', Times, serif !important;
 }
 
 .student-id-card * {
+    box-sizing: border-box;
     font-family: 'Times New Roman', Times, serif !important;
 }
 
@@ -50,141 +51,230 @@
 }
 
 .student-id__content {
-    position: absolute;
-    inset: 0;
+    position: relative;
     z-index: 10;
     width: 100%;
     height: 100%;
 }
 
-/* Front Side Overlay (Left Card on Template) */
-.id-front-photo {
+/* Front / Top ID Card Section */
+.id-card-photo {
     position: absolute;
-    top: 39.5%;
-    left: 26.5%;
-    width: 13.0%;
-    height: 21.8%;
-    border-radius: 4px;
+    top: 16.2%;
+    left: 5.5%;
+    width: 24.5%;
+    height: 20.2%;
+    border: 1.5px solid #1e293b;
     overflow: hidden;
-    background: #f1f5f9;
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+    background: #f8fafc;
 }
 
-.id-front-photo img {
+.id-card-photo img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center top;
 }
 
-.id-front-info {
+.id-card-header-badge {
     position: absolute;
-    top: 63.2%;
-    left: 19.0%;
-    width: 26.6%;
-    text-align: center;
+    top: 15.8%;
+    left: 34.5%;
+    background: #1e2f5c;
+    color: #ffffff;
+    padding: clamp(0.22rem, 0.5vw, 0.42rem) clamp(0.65rem, 1.4vw, 1.15rem);
+    border-radius: 0.35rem;
+    font-size: clamp(0.75rem, 1.65vw, 1.25rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.id-card-student-meta {
+    position: absolute;
+    top: 21.3%;
+    left: 34.5%;
+    width: 60%;
 }
 
 .id-student-name {
-    font-size: clamp(8px, 1vw, 15px);
-    font-weight: 900;
-    color: #000000;
-    text-transform: uppercase;
-    letter-spacing: 0.01em;
+    margin: 0;
+    font-size: clamp(0.92rem, 2.1vw, 1.55rem);
+    font-weight: 700;
+    color: #dc2626;
+    line-height: 1.15;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    padding: 0 0.25rem;
-    line-height: 1.25;
 }
 
 .id-student-course {
-    font-size: clamp(6px, 0.7vw, 11px);
-    font-weight: 700;
-    color: #000000;
-    margin-top: 2px;
+    margin: 0.12rem 0 0;
+    font-size: clamp(0.68rem, 1.35vw, 1rem);
+    font-weight: 400;
+    color: #111111;
+    line-height: 1.2;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    padding: 0 0.25rem;
-    line-height: 1.25;
 }
 
-.id-student-roll {
-    font-size: clamp(7px, 0.8vw, 13px);
-    font-weight: 900;
-    color: #000000;
-    text-transform: uppercase;
-    letter-spacing: 0.03em;
-    margin-top: 3px;
-    line-height: 1.25;
-}
-
-/* Back Side Overlay (Right Card on Template) */
-.id-back-details {
+.id-card-details {
     position: absolute;
-    top: 25.2%;
-    left: 53.5%;
-    width: 23.5%;
-    font-size: clamp(5px, 0.9vw, 14px);
-    font-weight: 700;
-    color: #0f172a;
+    top: 26.8%;
+    left: 34.5%;
+    width: 44%;
+    font-size: clamp(0.74rem, 1.55vw, 1.18rem);
+    font-weight: 400;
+    color: #111111;
 }
 
-.id-back-details dl {
-    display: grid;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.9fr);
-    row-gap: 4.5px;
-    width: 100%;
-}
-
-.id-back-details dt {
-    text-transform: uppercase;
-    font-size: clamp(5px, 0.9vw, 14px);
-    color: #03224c;
-    font-weight: 900;
-    letter-spacing: 0.01em;
-    line-height: 1.35;
-}
-
-.id-back-details dd {
+.id-card-details dl {
     margin: 0;
-    color: #0f172a;
-    font-weight: 800;
-    font-size: clamp(7px, 0.9vw, 14px);
-    white-space: nowrap;
+    display: grid;
+    grid-template-columns: 36% 5% 59%;
+    row-gap: clamp(0.14rem, 0.38vw, 0.32rem);
+    align-items: baseline;
+}
+
+.id-card-details dt,
+.id-card-details .colon,
+.id-card-details dd {
+    margin: 0;
+    font-weight: 400;
+    color: #111111;
+    line-height: 1.2;
+}
+
+.id-card-details .colon {
+    text-align: center;
+}
+
+.id-card-details dd {
     overflow: hidden;
     text-overflow: ellipsis;
-    line-height: 1.35;
+    white-space: nowrap;
 }
 
-.id-back-qr {
+.id-card-qr {
     position: absolute;
-    top: 65.9%;
-    left: 62.3%;
-    width: 6.3%;
+    top: 32.8%;
+    right: 4.5%;
+    width: 13.8%;
     aspect-ratio: 1;
-    background: transparent;
+    padding: 0.15rem;
+    background: #ffffff;
+    overflow: hidden;
 }
 
-.id-back-qr img {
+.id-card-qr img {
+    display: block;
     width: 100%;
     height: 100%;
+    object-fit: contain;
+}
+
+/* Issue & Valid Bar */
+.id-card-validity-bar {
+    position: absolute;
+    top: 43.2%;
+    left: 0;
+    width: 100%;
+    height: 4.6%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 4.5% 0 21%;
+    color: #ffffff;
+    font-size: clamp(0.68rem, 1.4vw, 1.05rem);
+    font-weight: 400;
+}
+
+.id-card-validity-bar span {
+    white-space: nowrap;
+}
+
+.id-card-validity-divider {
+    opacity: 0.7;
+}
+
+/* Terms & Conditions Section */
+.id-terms-title {
+    position: absolute;
+    top: 50.2%;
+    left: 0;
+    width: 100%;
+    height: 5.5%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+    font-size: clamp(0.85rem, 1.85vw, 1.38rem);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.id-terms-body {
+    position: absolute;
+    top: 57.5%;
+    left: 8%;
+    width: 84%;
+    text-align: center;
+    color: #111111;
+    font-size: clamp(0.72rem, 1.45vw, 1.08rem);
+    font-weight: 400;
+    line-height: 1.38;
+}
+
+.id-terms-body p {
+    margin: 0;
+}
+
+.id-terms-institute {
+    margin-top: 0.35rem !important;
+    color: #dc2626;
+    font-size: clamp(0.84rem, 1.75vw, 1.3rem);
+    font-weight: 400;
+}
+
+.id-terms-code {
+    margin-top: 0.2rem !important;
+    font-size: clamp(0.74rem, 1.5vw, 1.12rem);
+}
+
+/* Bottom Contact Bar */
+.id-card-footer-bar {
+    position: absolute;
+    bottom: 0.4%;
+    left: 0;
+    width: 100%;
+    height: 3.4%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    color: #ffffff;
+    font-size: clamp(0.62rem, 1.25vw, 0.95rem);
+    font-weight: 400;
+}
+
+.id-card-footer-bar span {
+    white-space: nowrap;
 }
 
 /* Print Setup */
 @page {
-    size: 297mm 210mm !important;
+    size: A4 portrait;
     margin: 0 !important;
     padding: 0 !important;
 }
 
-@page :left { margin: 0 !important; }
-@page :right { margin: 0 !important; }
-@page :first { margin: 0 !important; }
-
 @media print {
     @page {
-        size: 297mm 210mm !important;
+        size: A4 portrait;
         margin: 0 !important;
         padding: 0 !important;
     }
@@ -207,48 +297,41 @@
 
     html,
     body {
-        width: 297mm !important;
-        height: 210mm !important;
+        width: 210mm !important;
+        height: 297mm !important;
         margin: 0 !important;
         padding: 0 !important;
-        background: white !important;
+        background: #ffffff !important;
         overflow: hidden !important;
-    }
-
-    body {
         print-color-adjust: exact !important;
         -webkit-print-color-adjust: exact !important;
     }
 
     .student-id-screen {
         min-height: 0 !important;
-        height: 210mm !important;
-        width: 297mm !important;
+        width: 210mm !important;
+        height: 297mm !important;
         margin: 0 !important;
         padding: 0 !important;
-        background: white !important;
+        background: #ffffff !important;
         display: block !important;
         overflow: hidden !important;
     }
 
     .student-id-frame,
     .student-id-card {
-        width: 297mm !important;
-        height: 210mm !important;
-        max-width: 297mm !important;
-        max-height: 210mm !important;
+        width: 210mm !important;
+        height: 297mm !important;
+        max-width: 210mm !important;
+        max-height: 297mm !important;
         margin: 0 !important;
         padding: 0 !important;
+        border-radius: 0 !important;
         box-shadow: none !important;
         border: none !important;
         background: transparent !important;
         overflow: hidden !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
-    }
-
-    .student-id__template {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
     }
 }

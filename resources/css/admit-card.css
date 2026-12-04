@@ -21,6 +21,7 @@
     color: #000000;
     background: #ffffff;
     font-family: 'Times New Roman', Times, serif !important;
+    font-weight: 400;
 }
 
 .admit-card * {
@@ -45,8 +46,8 @@
     left: 8.2%;
     width: 32%;
     margin: 0;
-    font-size: clamp(0.78rem, 1.32vw, 1.1rem);
-    font-weight: 700;
+    font-size: clamp(0.95rem, 1.55vw, 1.35rem);
+    font-weight: 400;
     line-height: 1.15;
     color: #000000;
     white-space: nowrap;
@@ -54,6 +55,7 @@
 
 .admit-card__serial-value {
     color: #b91c1c;
+    font-weight: 400;
     margin-left: 0.25rem;
 }
 
@@ -67,9 +69,9 @@
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: clamp(0.5rem, 0.8vw, 0.9rem);
-    font-size: clamp(0.76rem, 1.3vw, 1.08rem);
-    font-weight: 700;
+    gap: clamp(0.45rem, 0.78vw, 0.88rem);
+    font-size: clamp(0.92rem, 1.52vw, 1.32rem);
+    font-weight: 400;
     line-height: 1.2;
     color: #000000;
 }
@@ -85,7 +87,7 @@
 .admit-card__student-details .colon,
 .admit-card__student-details dd {
     margin: 0;
-    font-weight: 700;
+    font-weight: 400;
     color: #000000;
 }
 
@@ -100,7 +102,7 @@
     white-space: nowrap;
 }
 
-/* Subject Name ব্লক — শুধুমাত্র প্রথম দাগটি রাখা হয়েছে, নিচের দাগটি সরানো হয়েছে */
+/* Subject Name ব্লক — শুধুমাত্র প্রথম দাগটি রাখা হয়েছে, নিচের দাগটি সরানো হয়েছে */
 .admit-card__subject-block {
     position: absolute;
     z-index: 1;
@@ -109,8 +111,8 @@
     width: 85.6%;
     display: flex;
     flex-direction: column;
-    font-size: clamp(0.76rem, 1.3vw, 1.08rem);
-    font-weight: 700;
+    font-size: clamp(0.92rem, 1.52vw, 1.32rem);
+    font-weight: 400;
     line-height: 1.2;
     color: #000000;
 }
@@ -119,6 +121,7 @@
     margin: 0;
     padding: 0 0.5rem clamp(0.22rem, 0.45vw, 0.42rem);
     border-bottom: 1.2px solid #94a3b8;
+    font-weight: 400;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -128,6 +131,7 @@
     margin: 0;
     padding: clamp(0.24rem, 0.48vw, 0.45rem) 0.5rem 0;
     border-bottom: none;
+    font-weight: 400;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -179,8 +183,8 @@
 }
 
 .admit-card__photo-placeholder span {
-    font-size: clamp(0.38rem, 0.52vw, 0.52rem);
-    font-weight: 700;
+    font-size: clamp(0.45rem, 0.62vw, 0.65rem);
+    font-weight: 400;
     text-transform: uppercase;
 }
 
@@ -194,32 +198,36 @@
     margin: 0;
     display: flex;
     flex-direction: column;
-    gap: clamp(0.5rem, 0.8vw, 1rem);
-    font-size: clamp(0.74rem, 1.25vw, 1.05rem);
-    font-weight: 700;
+    gap: clamp(0.42rem, 0.7vw, 0.85rem);
+    font-size: clamp(0.9rem, 1.46vw, 1.26rem);
+    font-weight: 400;
     color: #000000;
 }
 
 .admit-card__exam-box-row {
     display: grid;
-    grid-template-columns: 35% 65%;
+    grid-template-columns: 33% 67%;
     align-items: center;
 }
 
 .admit-card__exam-box-row dt {
     margin: 0;
-    font-weight: 700;
+    font-weight: 400;
     white-space: nowrap;
 }
 
 .admit-card__exam-box-row dd {
     margin: 0;
-    padding: clamp(0.12rem, 0.28vw, 0.3rem) 0.35rem;
+    padding: clamp(0.06rem, 0.16vw, 0.18rem) 0.3rem;
+    height: clamp(1.3rem, 2.2vw, 1.95rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     border: 1.2px solid #475569;
     background: rgba(255, 255, 255, 0.9);
     text-align: center;
-    font-weight: 700;
-    line-height: 1.15;
+    font-weight: 400;
+    line-height: 1;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -236,7 +244,7 @@
 .admit-card__exam-text-row dt,
 .admit-card__exam-text-row dd {
     margin: 0;
-    font-weight: 700;
+    font-weight: 400;
     white-space: nowrap;
 }
 
@@ -274,8 +282,8 @@
     width: 28%;
     margin: 0;
     overflow: hidden;
-    font-size: clamp(0.45rem, 0.72vw, 0.68rem);
-    font-weight: 700;
+    font-size: clamp(0.55rem, 0.85vw, 0.8rem);
+    font-weight: 400;
     line-height: 1.15;
     color: #334155;
     text-overflow: ellipsis;

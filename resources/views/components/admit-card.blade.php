@@ -11,8 +11,8 @@
 @php
     $studentPhotoUrl = null;
     if ($student->image_path) {
-        if (str_starts_with($student->image_path, 'http://') \vert{}\vert{} str_starts_with($student->image_path, 'https://')) {
-            $studentPhotoUrl =$student->image_path;
+        if (str_starts_with($student->image_path, 'http://') || str_starts_with($student->image_path, 'https://')) {
+            $studentPhotoUrl = $student->image_path;
         } elseif (str_starts_with($student->image_path, 'images/')) {
             $studentPhotoUrl = asset($student->image_path);
         } else {
@@ -20,16 +20,16 @@
         }
     }
 
-    $resolvedSubject =$subjectName
+    $resolvedSubject = $subjectName
         ?? $student->subject_name
         ?? $student->course?->name
         ?? '—';
 
-    $resolvedSerial =$serial
+    $resolvedSerial = $serial
         ?? $student->serial_number
         ?? sprintf('%06d', $student->id);
 
-    $resolvedPrintDate =$printedAt ?? now()->format('d-m-Y');
+    $resolvedPrintDate = $printedAt ?? now()->format('d-m-Y');
 @endphp
 
 @vite(['resources/css/app.css', 'resources/css/admit-card.css', 'resources/js/app.js'])
@@ -186,7 +186,6 @@
                 await waitForImages(cardEl);
                 await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
-                // স্ক্রিনে যে মাপ ও পজিশনে দেখাচ্ছে, হুবহু সেই মাপেই ক্যাপচার
                 return await window.htmlToImage.toJpeg(cardEl, {
                     quality,
                     pixelRatio,

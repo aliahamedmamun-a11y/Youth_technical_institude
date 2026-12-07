@@ -20,6 +20,16 @@
         }
     }
 
+    $rawDob = $student->date_of_birth ?? $student->dob ?? null;
+    $formattedDob = '—';
+    if ($rawDob) {
+        try {
+            $formattedDob = \Illuminate\Support\Carbon::parse($rawDob)->format('Y-m-d');
+        } catch (\Throwable $e) {
+            $formattedDob = preg_replace('/\s+\d{2}:\d{2}(:\d{2})?$/', '', trim((string) $rawDob)) ?: '—';
+        }
+    }
+
     $resolvedSubject = $subjectName
         ?? $student->subject_name
         ?? $student->course?->name
@@ -85,7 +95,7 @@
                 <div>
                     <dt>Date of Birth</dt>
                     <span class="colon">:</span>
-                    <dd>{{ $student->date_of_birth ?? $student->dob ?? '—' }}</dd>
+                    <dd>{{ $formattedDob }}</dd>
                 </div>
                 <div>
                     <dt>Session</dt>

@@ -11,8 +11,8 @@
 @php
     $studentPhotoUrl = null;
     if ($student->image_path) {
-        if (str_starts_with($student->image_path, 'http://') || str_starts_with($student->image_path, 'https://')) {
-            $studentPhotoUrl = $student->image_path;
+        if (str_starts_with($student->image_path, 'http://') \vert{}\vert{} str_starts_with($student->image_path, 'https://')) {
+            $studentPhotoUrl =$student->image_path;
         } elseif (str_starts_with($student->image_path, 'images/')) {
             $studentPhotoUrl = asset($student->image_path);
         } else {
@@ -20,16 +20,16 @@
         }
     }
 
-    $resolvedSubject = $subjectName
+    $resolvedSubject =$subjectName
         ?? $student->subject_name
         ?? $student->course?->name
         ?? '—';
 
-    $resolvedSerial = $serial
+    $resolvedSerial =$serial
         ?? $student->serial_number
         ?? sprintf('%06d', $student->id);
 
-    $resolvedPrintDate = $printedAt ?? now()->format('d-m-Y');
+    $resolvedPrintDate =$printedAt ?? now()->format('d-m-Y');
 @endphp
 
 @vite(['resources/css/app.css', 'resources/css/admit-card.css', 'resources/js/app.js'])
@@ -163,9 +163,6 @@
             const studentName = @json($student->name ?? 'Student');
             const cleanName = studentName.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Student';
 
-            const EXPORT_WIDTH = 1123;
-            const EXPORT_HEIGHT = 794;
-
             async function waitForImages(container) {
                 const imgs = Array.from(container.querySelectorAll('img'));
                 await Promise.all(imgs.map((img) => {
@@ -178,7 +175,7 @@
                 }));
             }
 
-            async function captureFullScaleJpeg(pixelRatio = 3, quality = 0.96) {
+            async function captureExactCardJpeg(pixelRatio = 3, quality = 0.96) {
                 if (!cardEl) {
                     throw new Error('Admit card element not found');
                 }
@@ -187,30 +184,17 @@
                 }
 
                 await waitForImages(cardEl);
+                await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
-                const prevWidth = cardEl.style.width;
-                const prevHeight = cardEl.style.height;
-                const prevMinWidth = cardEl.style.minWidth;
-
-                cardEl.style.width = `${EXPORT_WIDTH}px`;
-                cardEl.style.height = `${EXPORT_HEIGHT}px`;
-                cardEl.style.minWidth = `${EXPORT_WIDTH}px`;
-
-                try {
-                    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-                    return await window.htmlToImage.toJpeg(cardEl, {
-                        quality,
-                        pixelRatio,
-                        width: EXPORT_WIDTH,
-                        height: EXPORT_HEIGHT,
-                        backgroundColor: '#ffffff',
-                        cacheBust: true
-                    });
-                } finally {
-                    cardEl.style.width = prevWidth;
-                    cardEl.style.height = prevHeight;
-                    cardEl.style.minWidth = prevMinWidth;
-                }
+                // স্ক্রিনে যে মাপ ও পজিশনে দেখাচ্ছে, হুবহু সেই মাপেই ক্যাপচার
+                return await window.htmlToImage.toJpeg(cardEl, {
+                    quality,
+                    pixelRatio,
+                    width: cardEl.offsetWidth,
+                    height: cardEl.offsetHeight,
+                    backgroundColor: '#ffffff',
+                    cacheBust: true
+                });
             }
 
             async function downloadPDF(btnElement) {
@@ -227,7 +211,7 @@
                 btnElement.disabled = true;
 
                 try {
-                    const imgData = await captureFullScaleJpeg(3, 0.96);
+                    const imgData = await captureExactCardJpeg(3, 0.96);
                     const jsPDFConstructor = window.jspdf?.jsPDF || window.jsPDF;
 
                     if (!jsPDFConstructor) {
@@ -266,7 +250,7 @@
                 btnElement.disabled = true;
 
                 try {
-                    const imageUri = await captureFullScaleJpeg(3, 0.96);
+                    const imageUri = await captureExactCardJpeg(3, 0.96);
                     const link = document.createElement('a');
                     link.download = `AdmitCard_${cleanName}.jpg`;
                     link.href = imageUri;

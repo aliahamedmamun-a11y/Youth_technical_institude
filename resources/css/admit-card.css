@@ -1,283 +1,365 @@
-@props([
-    'student',
-    'serial' => null,
-    'subjectName' => null,
-    'qrCode' => null,
-    'qrUrl' => null,
-    'printedAt' => null,
-    'isPublic' => false,
-])
+.admit-card-screen {
+    min-height: 100vh;
+    padding: 1.5rem;
+    overflow-x: auto;
+    background: #1e293b;
+}
 
-@php
-    $studentPhotoUrl = null;
-    if ($student->image_path) {
-        if (str_starts_with($student->image_path, 'http://') || str_starts_with($student->image_path, 'https://')) {
-            $studentPhotoUrl = $student->image_path;
-        } elseif (str_starts_with($student->image_path, 'images/')) {
-            $studentPhotoUrl = asset($student->image_path);
-        } else {
-            $studentPhotoUrl = asset('storage/' . ltrim($student->image_path, '/'));
-        }
+.admit-card-frame {
+    width: min(100%, 75rem);
+    margin-inline: auto;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.35);
+}
+
+.admit-card {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 297 / 210;
+    overflow: hidden;
+    color: #000000;
+    background: #ffffff;
+    font-family: 'Times New Roman', Times, serif !important;
+    font-weight: 400;
+}
+
+.admit-card * {
+    box-sizing: border-box;
+    font-family: 'Times New Roman', Times, serif !important;
+}
+
+.admit-card__template {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    z-index: 0;
+}
+
+/* Serial No. */
+.admit-card__serial {
+    position: absolute;
+    z-index: 1;
+    top: 37.2%;
+    left: 8.2%;
+    width: 32%;
+    margin: 0;
+    font-size: clamp(0.95rem, 1.55vw, 1.35rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: #000000;
+    white-space: nowrap;
+}
+
+.admit-card__serial-value {
+    color: #b91c1c;
+    font-weight: 400;
+    margin-left: 0.25rem;
+}
+
+/* Student Details (Institute, Name, Father, Mother, DOB, Session) */
+.admit-card__student-details {
+    position: absolute;
+    z-index: 1;
+    top: 41.6%;
+    left: 8.2%;
+    width: 61%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.45rem, 0.78vw, 0.88rem);
+    font-size: clamp(0.92rem, 1.52vw, 1.32rem);
+    font-weight: 400;
+    line-height: 1.2;
+    color: #000000;
+}
+
+.admit-card__student-details > div {
+    display: grid;
+    grid-template-columns: 31% 4% 65%;
+    align-items: baseline;
+    min-width: 0;
+}
+
+.admit-card__student-details dt,
+.admit-card__student-details .colon,
+.admit-card__student-details dd {
+    margin: 0;
+    font-weight: 400;
+    color: #000000;
+}
+
+.admit-card__student-details .colon {
+    text-align: center;
+}
+
+.admit-card__student-details dd {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Subject Name ব্লক — শুধুমাত্র প্রথম দাগটি রাখা হয়েছে, নিচের দাগটি সরানো হয়েছে */
+.admit-card__subject-block {
+    position: absolute;
+    z-index: 1;
+    top: 69.8%;
+    left: 7.2%;
+    width: 85.6%;
+    display: flex;
+    flex-direction: column;
+    font-size: clamp(0.92rem, 1.52vw, 1.32rem);
+    font-weight: 400;
+    line-height: 1.2;
+    color: #000000;
+}
+
+.admit-card__subject-label {
+    margin: 0;
+    padding: 0 0.5rem clamp(0.22rem, 0.45vw, 0.42rem);
+    border-bottom: 1.2px solid #94a3b8;
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admit-card__subject-name {
+    margin: 0;
+    padding: clamp(0.24rem, 0.48vw, 0.45rem) 0.5rem 0;
+    border-bottom: none;
+    font-weight: 400;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Student Photo */
+.admit-card__photo {
+    position: absolute;
+    z-index: 1;
+    top: 30.6%;
+    left: 78.0%;
+    width: 11.4%;
+    height: 19.6%;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid #94a3b8;
+    border-radius: 0.1rem;
+    background: #ffffff;
+}
+
+.admit-card__photo > img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center top;
+}
+
+.admit-card__photo-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    gap: 0.15rem;
+    color: #000000;
+    background: #ffffff;
+}
+
+.admit-card__photo-placeholder svg {
+    width: 34%;
+    height: auto;
+    fill: none;
+    stroke: #000000;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.5;
+}
+
+.admit-card__photo-placeholder span {
+    font-size: clamp(0.45rem, 0.62vw, 0.65rem);
+    font-weight: 400;
+    text-transform: uppercase;
+}
+
+/* Right Side Exam Details */
+.admit-card__exam-details {
+    position: absolute;
+    z-index: 1;
+    top: 54.6%;
+    left: 67.2%;
+    width: 24.5%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.42rem, 0.7vw, 0.85rem);
+    font-size: clamp(0.9rem, 1.46vw, 1.26rem);
+    font-weight: 400;
+    color: #000000;
+}
+
+.admit-card__exam-box-row {
+    display: grid;
+    grid-template-columns: 33% 67%;
+    align-items: center;
+}
+
+.admit-card__exam-box-row dt {
+    margin: 0;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+.admit-card__exam-box-row dd {
+    margin: 0;
+    padding: clamp(0.06rem, 0.16vw, 0.18rem) 0.3rem;
+    height: clamp(1.3rem, 2.2vw, 1.95rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.2px solid #475569;
+    background: rgba(255, 255, 255, 0.9);
+    text-align: center;
+    font-weight: 400;
+    line-height: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admit-card__exam-text-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 0.3rem;
+    padding-right: 0.5rem;
+}
+
+.admit-card__exam-text-row dt,
+.admit-card__exam-text-row dd {
+    margin: 0;
+    font-weight: 400;
+    white-space: nowrap;
+}
+
+/* QR Code (Scanner) */
+.admit-card__qr {
+    position: absolute;
+    z-index: 1;
+    top: 76.5%;
+    left: 57.6%;
+    width: 8.6%;
+    padding-bottom: 0;
+    border: none !important;
+    background: transparent !important;
+    text-decoration: none;
+    overflow: hidden;
+}
+
+.admit-card__qr img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+}
+
+.admit-card__qr span {
+    display: none !important;
+}
+
+/* Printing Date */
+.admit-card__printing-date {
+    position: absolute;
+    z-index: 1;
+    bottom: 6.2%;
+    left: 8.2%;
+    width: 28%;
+    margin: 0;
+    overflow: hidden;
+    font-size: clamp(0.55rem, 0.85vw, 0.8rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: #334155;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Action Buttons */
+.admit-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+@page {
+    size: A4 landscape;
+    margin: 0;
+}
+
+@page :left {
+    margin: 0;
+}
+
+@page :right {
+    margin: 0;
+}
+
+@page :first {
+    margin: 0;
+}
+
+@media print {
+    @page {
+        size: A4 landscape;
+        margin: 0;
     }
 
-    $resolvedSubject = $subjectName
-        ?? $student->subject_name
-        ?? $student->course?->name
-        ?? '—';
+    .print\:hidden,
+    .admit-card-actions,
+    nav,
+    header,
+    footer,
+    [class*="print:hidden"] {
+        display: none !important;
+        visibility: hidden !important;
+        opacity: 0 !important;
+        height: 0 !important;
+        width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+    }
 
-    $resolvedSerial = $serial
-        ?? $student->serial_number
-        ?? sprintf('%06d', $student->id);
+    html,
+    body {
+        width: 297mm !important;
+        height: 210mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: hidden !important;
+        print-color-adjust: exact !important;
+        -webkit-print-color-adjust: exact !important;
+    }
 
-    $resolvedPrintDate = $printedAt ?? now()->format('d-m-Y');
-@endphp
-
-@vite(['resources/css/app.css', 'resources/css/admit-card.css', 'resources/js/app.js'])
-
-<main class="admit-card-screen">
-    <h1 class="sr-only">Admit Card for {{ $student->name }}</h1>
-
-    <div class="admit-card-frame">
-        <article class="admit-card" aria-label="Admit card for {{ $student->name }}">
-            <img class="admit-card__template" src="{{ asset('images/admit-card-template.png') }}" alt="Admit Card Background" crossorigin="anonymous">
-
-            {{-- Serial No. --}}
-            <p class="admit-card__serial">
-                Serial No.<span class="admit-card__serial-value">{{ $resolvedSerial }}</span>
-            </p>
-
-            {{-- Student Photo --}}
-            <figure class="admit-card__photo">
-                @if ($studentPhotoUrl)
-                    <img src="{{ $studentPhotoUrl }}" alt="Photo of {{ $student->name }}" crossorigin="anonymous" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'admit-card__photo-placeholder\'><svg viewBox=\'0 0 24 24\'><path d=\'M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z\'/></svg><span>NO PHOTO</span></div>';">
-                @else
-                    <div class="admit-card__photo-placeholder">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-                        </svg>
-                        <span>NO PHOTO</span>
-                    </div>
-                @endif
-            </figure>
-
-            {{-- Left Student Details --}}
-            <dl class="admit-card__student-details">
-                <div>
-                    <dt>Name of the Institute</dt>
-                    <span class="colon">:</span>
-                    <dd>{{ $student->institute_name ?? $student->branch?->name ?? '—' }}</dd>
-                </div>
-                <div>
-                    <dt>Name of the Student</dt>
-                    <span class="colon">:</span>
-                    <dd>{{ $student->name }}</dd>
-                </div>
-                <div>
-                    <dt>Father's Name</dt>
-                    <span class="colon">:</span>
-                    <dd>{{ $student->father_name ?? '—' }}</dd>
-                </div>
-                <div>
-                    <dt>Mother's Name</dt>
-                    <span class="colon">:</span>
-                    <dd>{{ $student->mother_name ?? '—' }}</dd>
-                </div>
-                <div>
-                    <dt>Date of Birth</dt>
-                    <span class="colon">:</span>
-                    <dd>{{ $student->date_of_birth ?? $student->dob ?? '—' }}</dd>
-                </div>
-                <div>
-                    <dt>Session</dt>
-                    <span class="colon">:</span>
-                    <dd>{{ $student->session ?? '—' }}</dd>
-                </div>
-            </dl>
-
-            {{-- Right Exam Details --}}
-            <dl class="admit-card__exam-details">
-                <div class="admit-card__exam-box-row">
-                    <dt>Roll.No :</dt>
-                    <dd>{{ $student->roll_number ?? '—' }}</dd>
-                </div>
-                <div class="admit-card__exam-box-row">
-                    <dt>Reg.No :</dt>
-                    <dd>{{ $student->registration_number ?? '—' }}</dd>
-                </div>
-                <div class="admit-card__exam-text-row">
-                    <dt>Sex:</dt>
-                    <dd>{{ $student->gender ?? $student->sex ?? '—' }}</dd>
-                </div>
-                <div class="admit-card__exam-text-row">
-                    <dt>Type of the Examinee :</dt>
-                    <dd>{{ $student->examinee_type ?? 'Regular' }}</dd>
-                </div>
-            </dl>
-
-            {{-- Subject Name Block --}}
-            <div class="admit-card__subject-block">
-                <p class="admit-card__subject-label">Subject Name:</p>
-                <p class="admit-card__subject-name">{{ $resolvedSubject }}</p>
-            </div>
-
-            {{-- QR Code --}}
-            @if ($qrCode)
-                <div class="admit-card__qr">
-                    <img src="{{ $qrCode }}" alt="QR Verification" crossorigin="anonymous">
-                </div>
-            @endif
-
-            {{-- Printing Date --}}
-            <p class="admit-card__printing-date">Printing Date: {{ $resolvedPrintDate }}</p>
-        </article>
-    </div>
-
-    {{-- Action Buttons --}}
-    <nav class="admit-card-actions print:hidden" aria-label="Admit card actions">
-        <button type="button" data-download-pdf class="rounded-xl bg-emerald-600 hover:bg-emerald-700 px-6 py-3 text-xs font-black uppercase tracking-wider text-white shadow-xl transition cursor-pointer active:scale-95 flex items-center gap-2 border border-emerald-500">
-            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-            </svg>
-            📥 Download PDF
-        </button>
-
-        <button type="button" data-download-image class="rounded-xl bg-blue-600 hover:bg-blue-700 px-6 py-3 text-xs font-black uppercase tracking-wider text-white shadow-xl transition cursor-pointer active:scale-95 flex items-center gap-2 border border-blue-500">
-            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-            </svg>
-            🖼️ Download Image (ছবি)
-        </button>
-
-        @if (! $isPublic)
-            <a href="{{ route('super-admin.students.show', $student) }}" class="rounded-xl border border-slate-300 bg-white hover:bg-slate-50 px-6 py-3 text-xs font-black uppercase tracking-wider text-slate-700 transition">
-                Back to student
-            </a>
-        @endif
-    </nav>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const cardEl = document.querySelector('.admit-card');
-            const studentName = @json($student->name ?? 'Student');
-            const cleanName = studentName.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Student';
-
-            async function waitForImages(container) {
-                const imgs = Array.from(container.querySelectorAll('img'));
-                await Promise.all(imgs.map((img) => {
-                    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
-                    return new Promise((resolve) => {
-                        img.addEventListener('load', resolve, { once: true });
-                        img.addEventListener('error', resolve, { once: true });
-                        setTimeout(resolve, 3000);
-                    });
-                }));
-            }
-
-            async function captureExactCardJpeg(pixelRatio = 3, quality = 0.96) {
-                if (!cardEl) {
-                    throw new Error('Admit card element not found');
-                }
-                if (!window.htmlToImage || typeof window.htmlToImage.toJpeg !== 'function') {
-                    throw new Error('html-to-image is not loaded');
-                }
-
-                await waitForImages(cardEl);
-                await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-
-                return await window.htmlToImage.toJpeg(cardEl, {
-                    quality,
-                    pixelRatio,
-                    width: cardEl.offsetWidth,
-                    height: cardEl.offsetHeight,
-                    backgroundColor: '#ffffff',
-                    cacheBust: true
-                });
-            }
-
-            async function downloadPDF(btnElement) {
-                if (!cardEl) return;
-
-                const originalHTML = btnElement.innerHTML;
-                btnElement.innerHTML = `
-                    <svg class="size-4 animate-spin inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-                    </svg>
-                    <span>PDF ডাউনলোড হচ্ছে...</span>
-                `;
-                btnElement.disabled = true;
-
-                try {
-                    const imgData = await captureExactCardJpeg(3, 0.96);
-                    const jsPDFConstructor = window.jspdf?.jsPDF || window.jsPDF;
-
-                    if (!jsPDFConstructor) {
-                        throw new Error('jsPDF is not loaded');
-                    }
-
-                    const pdf = new jsPDFConstructor({
-                        orientation: 'landscape',
-                        unit: 'mm',
-                        format: 'a4',
-                        compress: true
-                    });
-
-                    pdf.addImage(imgData, 'JPEG', 0, 0, 297, 210, undefined, 'FAST');
-                    pdf.save(`AdmitCard_${cleanName}.pdf`);
-                } catch (err) {
-                    console.error('Admit Card PDF error:', err);
-                    alert('PDF তৈরি করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
-                } finally {
-                    btnElement.innerHTML = originalHTML;
-                    btnElement.disabled = false;
-                }
-            }
-
-            async function downloadImage(btnElement) {
-                if (!cardEl) return;
-
-                const originalHTML = btnElement.innerHTML;
-                btnElement.innerHTML = `
-                    <svg class="size-4 animate-spin inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-                    </svg>
-                    <span>ছবি ডাউনলোড হচ্ছে...</span>
-                `;
-                btnElement.disabled = true;
-
-                try {
-                    const imageUri = await captureExactCardJpeg(3, 0.96);
-                    const link = document.createElement('a');
-                    link.download = `AdmitCard_${cleanName}.jpg`;
-                    link.href = imageUri;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-                } catch (err) {
-                    console.error('Admit Card Image error:', err);
-                    alert('ছবি ডাউনলোড করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
-                } finally {
-                    btnElement.innerHTML = originalHTML;
-                    btnElement.disabled = false;
-                }
-            }
-
-            document.querySelectorAll('[data-download-pdf]').forEach(btn => {
-                btn.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    downloadPDF(this);
-                });
-            });
-
-            document.querySelectorAll('[data-download-image]').forEach(btn => {
-                btn.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    downloadImage(this);
-                });
-            });
-        });
-    </script>
-</main>
+    .admit-card-screen,
+    .admit-card-frame,
+    .admit-card {
+        width: 297mm !important;
+        height: 210mm !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+    }
+}

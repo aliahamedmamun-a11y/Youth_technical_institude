@@ -43,11 +43,11 @@
 
     <div class="testimonial-frame">
         <article class="testimonial-document" aria-label="Testimonial for {{ $student->name }}">
-            <img class="testimonial-template" src="{{ asset('images/testimonial-template.png') }}" alt="Testimonial Template">
+            <img class="testimonial-template" src="{{ asset('images/testimonial-template.png') }}" alt="Testimonial Template" crossorigin="anonymous">
 
             <span class="testimonial-data testimonial-data--student">{{ $student->name }}</span>
             <span class="testimonial-data testimonial-data--father">{{ $student->father_name ?? '—' }}</span>
-            <span class="testimonial-data testimonial-data--institute">{{ $student->branch?->name ?? $student->institute_name ?? '—' }}</span>
+            <span class="testimonial-data testimonial-data--institute">{{ $student->institute_name ?? $student->branch?->name ?? '—' }}</span>
             <span class="testimonial-data testimonial-data--grade">{{ $testimonialGrade ?? '—' }}</span>
             <span class="testimonial-data testimonial-data--gpa">{{ $testimonialGpa !== null ? number_format((float) $testimonialGpa, 2) : '—' }}</span>
             <span class="testimonial-data testimonial-data--roll">{{ $student->roll_number ?? '—' }}</span>
@@ -57,7 +57,7 @@
 
             @if ($headSignatureUrl)
                 <div class="testimonial-head-signature">
-                    <img src="{{ $headSignatureUrl }}" alt="Branch Signature">
+                    <img src="{{ $headSignatureUrl }}" alt="Branch Signature" crossorigin="anonymous">
                 </div>
             @endif
         </article>
@@ -79,17 +79,21 @@
         @endif
     </nav>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const doc = document.querySelector('.testimonial-document');
             const frame = document.querySelector('.testimonial-frame');
             const viewBtns = document.querySelectorAll('.testimonial-view-btn');
+            const studentName = @json($student->name ?? 'Student');
+            const cleanName = studentName.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Student';
+
+            let currentMode = 'full';
 
             function setPrintMode(mode) {
-                if (mode === 'data-only') {
+                currentMode = mode === 'data-only' ? 'data-only' : 'full';
+                if (currentMode === 'data-only') {
                     doc?.classList.add('print-data-only');
                     frame?.classList.add('print-data-only');
                 } else {
@@ -98,7 +102,7 @@
                 }
 
                 viewBtns.forEach(btn => {
-                    if (btn.dataset.testimonialView === mode) {
+                    if (btn.dataset.testimonialView === currentMode) {
                         btn.classList.add('bg-amber-500', 'text-slate-950');
                         btn.classList.remove('text-slate-300');
                     } else {
@@ -108,35 +112,7 @@
                 });
             }
 
-            function fallbackJsPDF(element, filename, finish) {
-                if (typeof html2canvas !== 'undefined') {
-                    html2canvas(element, {
-                        scale: 7,
-                        useCORS: true,
-                        allowTaint: false,
-                        logging: false,
-                        dpi: 600
-                    }).then(canvas => {
-                        const imgData = canvas.toDataURL('image/png', 1.0);
-                        const jsPDF = window.jspdf ? window.jspdf.jsPDF : null;
-                        if (jsPDF) {
-                            const pdf = new jsPDF('landscape', 'mm', 'a4', false);
-                            pdf.addImage(imgData, 'PNG', 0, 0, 297, 210, undefined, 'NONE');
-                            pdf.save(filename);
-                        }
-                        finish();
-                    }).catch(err => {
-                        console.error('jsPDF fallback error:', err);
-                        finish();
-                    });
-                } else {
-                    finish();
-                }
-            }
-
-            function downloadPDF(mode, btnElement) {
-                setPrintMode(mode);
-
+            async function downloadPDF(btnElement) {
                 if (!doc) return;
 
                 const originalHTML = btnElement.innerHTML;
@@ -145,111 +121,35 @@
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                     </svg>
-                    <span>Ultra HD 600DPI PDF (5-7MB) তৈরি হচ্ছে...</span>
+                    <span>PDF ডাউনলোড হচ্ছে...</span>
                 `;
                 btnElement.disabled = true;
 
-                const studentName = "{{ addslashes($student->name) }}";
-                const cleanName = studentName.replace(/[^a-zA-Z0-9]/g, '_');
-                const filename = `Testimonial_${cleanName}_${mode}.pdf`;
+                try {
+                    const bgColor = currentMode === 'data-only' ? '#ffffff' : '#ffffe9';
+                    const imgData = await window.htmlToImage.toJpeg(doc, {
+                        quality: 0.96,
+                        pixelRatio: 3,
+                        width: doc.offsetWidth,
+                        height: doc.offsetHeight,
+                        backgroundColor: bgColor,
+                        cacheBust: true
+                    });
 
-                const finish = () => {
-                    btnElement.innerHTML = originalHTML;
-                    btnElement.disabled = false;
-                };
-
-                const opt = {
-                    margin: 0,
-                    filename: filename,
-                    image: { type: 'png', quality: 1.0 },
-                    html2canvas: {
-                        scale: 7,
-                        useCORS: true,
-                        allowTaint: false,
-                        logging: false,
-                        letterRendering: true,
-                        dpi: 600
-                    },
-                    jsPDF: {
+                    const jsPDFConstructor = window.jspdf?.jsPDF || window.jsPDF;
+                    const pdf = new jsPDFConstructor({
+                        orientation: 'landscape',
                         unit: 'mm',
                         format: 'a4',
-                        orientation: 'landscape',
-                        compress: false
-                    }
-                };
-
-                if (typeof html2pdf !== 'undefined') {
-                    html2pdf().set(opt).from(doc).save().then(finish).catch(err => {
-                        console.error('html2pdf error:', err);
-                        fallbackJsPDF(doc, filename, finish);
+                        compress: true
                     });
-                } else {
-                    fallbackJsPDF(doc, filename, finish);
-                }
-            }
 
-            function downloadImage(mode, btnElement) {
-                setPrintMode(mode);
-
-                if (!doc) return;
-
-                const originalHTML = btnElement.innerHTML;
-                btnElement.innerHTML = `
-                    <svg class="size-4 animate-spin inline-block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
-                    </svg>
-                    <span>Ultra HD 600DPI ছবি (5-7MB) তৈরি হচ্ছে...</span>
-                `;
-                btnElement.disabled = true;
-
-                const studentName = "{{ addslashes($student->name) }}";
-                const cleanName = studentName.replace(/[^a-zA-Z0-9]/g, '_');
-                const filename = `Testimonial_${cleanName}_${mode}.png`;
-
-                if (typeof html2canvas !== 'undefined') {
-                    html2canvas(doc, {
-                        scale: 7,
-                        useCORS: true,
-                        allowTaint: false,
-                        logging: false,
-                        backgroundColor: mode === 'data-only' ? '#ffffff' : '#ffffe9',
-                        dpi: 600
-                    }).then(canvas => {
-                        const imageUri = canvas.toDataURL('image/png', 1.0);
-                        const link = document.createElement('a');
-                        link.download = filename;
-                        link.href = imageUri;
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-
-                        btnElement.innerHTML = originalHTML;
-                        btnElement.disabled = false;
-                    }).catch(err => {
-                        console.error('Image error:', err);
-                        btnElement.innerHTML = originalHTML;
-                        btnElement.disabled = false;
-                    });
-                } else {
-                    btnElement.innerHTML = originalHTML;
-                    btnElement.disabled = false;
-                }
-            }
-                        link.download = filename;
-                        link.href = imageUri;
-                        document.body.appendChild(link);
-                        link.click();
-                        document.body.removeChild(link);
-
-                        btnElement.innerHTML = originalHTML;
-                        btnElement.disabled = false;
-                    }).catch(err => {
-                        console.error('Image error:', err);
-                        btnElement.innerHTML = originalHTML;
-                        btnElement.disabled = false;
-                    });
-                } else {
+                    pdf.addImage(imgData, 'JPEG', 0, 0, 297, 210, undefined, 'FAST');
+                    pdf.save(`Testimonial_${cleanName}_${currentMode}.pdf`);
+                } catch (err) {
+                    console.error('Testimonial PDF error:', err);
+                    alert('PDF তৈরি করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
+                } finally {
                     btnElement.innerHTML = originalHTML;
                     btnElement.disabled = false;
                 }
@@ -261,15 +161,10 @@
                 });
             });
 
-            document.querySelectorAll('[data-download-image]').forEach(btn => {
-                btn.addEventListener('click', function () {
-                    downloadImage(this.dataset.downloadImage, this);
-                });
-            });
-
-            document.querySelectorAll('[data-download-certificate]').forEach(btn => {
-                btn.addEventListener('click', function () {
-                    downloadPDF(this.dataset.downloadCertificate, this);
+            document.querySelectorAll('[data-download-pdf]').forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    downloadPDF(this);
                 });
             });
         });

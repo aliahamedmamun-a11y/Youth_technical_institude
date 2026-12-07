@@ -79,34 +79,34 @@
 /* Student Name line: "This Is To Certify That ... Son/Daughter of ..." */
 .testimonial-data--student {
     top: 43.4%;
-    left: 23%;
+    left: 20%;
     width: 34%;
 }
 
 /* Father's Name after "Son/Daughter of" */
 .testimonial-data--father {
-    top: 47.4%;
+    top: 48.1%;
     left: 15%;
     width: 24%;
 }
 
 /* Institute Name after "was a Student of" */
 .testimonial-data--institute {
-    top: 49.1%;
-    left: 47%;
+    top: 48.1%;
+    left: 48%;
     width: 48%;
 }
 
 /* Grade after "Awarded The Grade" */
 .testimonial-data--grade {
-    top: 53.8%;
+    top: 53.5%;
     left: 61%;
     width: 11%;
 }
 
 /* GPA / CGPA after "His/Her C.G.P.A." */
 .testimonial-data--gpa {
-    top: 53.8%;
+    top: 53.5%;
     left: 78%;
     width: 14%;
 }
@@ -114,35 +114,35 @@
 /* Roll No after "His/Her Roll. No." */
 .testimonial-data--roll {
     top: 58.0%;
-    left: 34%;
+    left: 24%;
     width: 14%;
 }
 
 /* Registration No after "Reg. No" */
 .testimonial-data--registration {
     top: 58.0%;
-    left: 51%;
+    left: 41%;
     width: 17%;
 }
 
 /* Session after "His/Her Session was" */
 .testimonial-data--session {
     top: 58.0%;
-    left: 81%;
+    left: 71%;
     width: 13%;
 }
 
 /* Bottom Date under "Date:" (একই ফন্ট সাইজ ও স্টাইল) */
 .testimonial-data--date {
-    top: 88.5%;
-    left: 12%;
+    top: 88.0%;
+    left: 13%;
     width: 18%;
     text-align: left;
 }
 
 .testimonial-head-signature {
     position: absolute;
-    bottom: 10.2%;
+    bottom: 12.2%;
     left: 42%;
     transform: translateX(-50%);
     width: 14%;

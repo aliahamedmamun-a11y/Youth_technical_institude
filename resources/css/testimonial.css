@@ -93,7 +93,7 @@
 /* Institute Name after "was a Student of" */
 .testimonial-data--institute {
     top: 48.1%;
-    left: 48%;
+    left: 49%;
     width: 48%;
 }
 
@@ -114,29 +114,29 @@
 /* Roll No after "His/Her Roll. No." */
 .testimonial-data--roll {
     top: 58.0%;
-    left: 24%;
+    left: 27%;
     width: 14%;
 }
 
 /* Registration No after "Reg. No" */
 .testimonial-data--registration {
     top: 58.0%;
-    left: 41%;
+    left: 43%;
     width: 17%;
 }
 
 /* Session after "His/Her Session was" */
 .testimonial-data--session {
     top: 58.0%;
-    left: 71%;
+    left: 74%;
     width: 13%;
 }
 
 /* Bottom Date under "Date:" (একই ফন্ট সাইজ ও স্টাইল) */
 .testimonial-data--date {
-    top: 88.0%;
+    top: 87.8%;
     left: 13%;
-    width: 18%;
+    width: 15%;
     text-align: left;
 }
 

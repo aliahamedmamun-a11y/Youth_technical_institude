@@ -59,13 +59,14 @@
     display: none !important;
 }
 
+/* সব ডেটা লেখার সাইজ ও স্টাইল এক করা হয়েছে */
 .testimonial-data {
     position: absolute;
     z-index: 2;
     overflow: hidden;
     color: #000000;
     font-family: 'Times New Roman', Times, serif !important;
-    font-size: clamp(0.72rem, 1.38vw, 1.3rem);
+    font-size: clamp(0.82rem, 1.48vw, 1.4rem);
     font-style: italic;
     font-weight: 700;
     line-height: 1.15;
@@ -80,7 +81,6 @@
     top: 43.4%;
     left: 23%;
     width: 34%;
-    font-size: clamp(0.8rem, 1.52vw, 1.45rem);
 }
 
 /* Father's Name after "Son/Daughter of" */
@@ -132,13 +132,12 @@
     width: 13%;
 }
 
-/* Bottom Date under "Date:" */
+/* Bottom Date under "Date:" (একই ফন্ট সাইজ ও স্টাইল) */
 .testimonial-data--date {
     top: 88.5%;
     left: 12%;
-    width: 16%;
+    width: 18%;
     text-align: left;
-    font-style: normal;
 }
 
 .testimonial-head-signature {

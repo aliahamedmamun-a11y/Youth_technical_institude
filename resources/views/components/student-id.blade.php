@@ -19,7 +19,7 @@
     $issueDate = $student->issue_date ?? $student->created_at?->format('Y-m-d') ?? '2026-01-01';
     $validUntil = $student->valid_until ?? '2026-12-31';
     $duration = $student->duration ?? '1 Year';
-    $instituteName = $student->institute_name ?? 'Bangladesh National Youth Technical Institute';
+    $studentInstituteName = $student->institute_name ?? $student->branch?->name ?? '—';
     $instituteCode = $student->institute_code ?? '198120';
     $contactEmail = $student->contact_email ?? 'info@bnyti-edu.bd';
     $contactWebsite = $student->contact_website ?? 'www.bnyti-edu.bd';
@@ -89,7 +89,7 @@
                     <p>This card is not transferable.</p>
                     <p>If the card is found anywhere other than the user,</p>
                     <p>it is requested to be returned.</p>
-                    <p class="id-terms-institute">{{ $instituteName }}</p>
+                    <p class="id-terms-institute">{{ $studentInstituteName }}</p>
                     <p class="id-terms-code">Institute Code: {{ $instituteCode }}</p>
                 </div>
 
@@ -137,11 +137,23 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const cardEl = document.querySelector('.student-id-card');
-            const studentName = "{{ addslashes($student->name) }}";
-            const cleanName = studentName.replace(/[^a-zA-Z0-9]/g, '_') || 'Student';
+            const studentName = @json($student->name ?? 'Student');
+            const cleanName = studentName.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Student';
+
+            async function waitForImages(container) {
+                const imgs = Array.from(container.querySelectorAll('img'));
+                await Promise.all(imgs.map((img) => {
+                    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+                    return new Promise((resolve) => {
+                        img.addEventListener('load', resolve, { once: true });
+                        img.addEventListener('error', resolve, { once: true });
+                        setTimeout(resolve, 3000);
+                    });
+                }));
+            }
 
             async function captureCardDataUrl() {
-                // html-to-image আধুনিক Tailwind oklch/lab কালার ক্র্যাশ না করেই উচ্চ-মানের ছবি তৈরি করে
+                await waitForImages(cardEl);
                 return await window.htmlToImage.toJpeg(cardEl, {
                     quality: 0.98,
                     pixelRatio: 4,
@@ -168,7 +180,6 @@
                     const imgData = await captureCardDataUrl();
                     const { jsPDF } = window.jspdf;
 
-                    // কোনো Print ডায়ালগ না খুলেই সরাসরি ID কার্ডের নিজস্ব সাইজে (90mm x 120mm) PDF তৈরি
                     const rect = cardEl.getBoundingClientRect();
                     const pdfWidth = 90;
                     const pdfHeight = Math.round((rect.height / rect.width) * pdfWidth * 100) / 100;
@@ -184,7 +195,7 @@
                     pdf.save(`StudentID_${cleanName}.pdf`);
                 } catch (err) {
                     console.error('Direct PDF generation failed:', err);
-                    alert('PDF তৈরি করতে সমস্যা হয়েছে, অনুগ্রহ করে পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।');
+                    alert('PDF তৈরি করতে সমস্যা হয়েছে, অনুগ্রহ করে পেজটি রিফ্রেশ করে আবার চেষ্টা করুন।');
                 } finally {
                     btnElement.innerHTML = originalHTML;
                     btnElement.disabled = false;
@@ -214,7 +225,7 @@
                     document.body.removeChild(link);
                 } catch (err) {
                     console.error('Direct Image download failed:', err);
-                    alert('ছবি ডাউনলোড করতে সমস্যা হয়েছে, অনুগ্রহ করে আবার চেষ্টা করুন।');
+                    alert('ছবি ডাউনলোড করতে সমস্যা হয়েছে, অনুগ্রহ করে আবার চেষ্টা করুন।');
                 } finally {
                     btnElement.innerHTML = originalHTML;
                     btnElement.disabled = false;

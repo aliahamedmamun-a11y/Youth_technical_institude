@@ -31,6 +31,9 @@
             $studentPhotoUrl = asset('storage/' . ltrim($student->image_path, '/'));
         }
     }
+
+    $courseTitle = $student->course?->name ?? '—';
+    $serialNumber = $serial ?? sprintf('%06d', $student->id);
 @endphp
 
 @vite(['resources/css/app.css', 'resources/css/registration-card.css', 'resources/js/app.js'])
@@ -42,8 +45,14 @@
         <article class="registration-card" aria-label="Registration card for {{ $student->name }}">
             <img class="registration-card__template" src="{{ asset('images/registration-card-template.png') }}" alt="Registration Card Background" crossorigin="anonymous">
 
+            {{-- Course Name directly below Registration Card badge --}}
+            <div class="rc-course-subtitle">
+                {{ $courseTitle }}
+            </div>
+
+            {{-- Serial No. line --}}
             <div class="rc-field rc-field--serial">
-                {{ $serial ?? sprintf('%06d', $student->id) }}
+                Serial No. <span class="rc-serial-num">{{ $serialNumber }}</span>
             </div>
 
             <aside class="rc-meta-right">

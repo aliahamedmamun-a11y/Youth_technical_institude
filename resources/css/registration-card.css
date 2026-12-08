@@ -48,7 +48,7 @@
 .rc-course-subtitle {
     position: absolute;
     z-index: 10;
-    top: 21.5%;
+    top: 20.0%;
     left: 50%;
     transform: translate(-50%, -50%);
     width: 66%;
@@ -73,7 +73,7 @@
 }
 
 .rc-field--serial {
-    top: 21.2%;
+    top: 25.2%;
     left: 11.5%;
 }
 
@@ -126,7 +126,7 @@
 /* Top Right Meta (Photo and QR) */
 .rc-meta-right {
     position: absolute;
-    top: 17.2%;
+    top: 22.2%;
     right: 11.8%;
     width: 12.2%;
     display: flex;

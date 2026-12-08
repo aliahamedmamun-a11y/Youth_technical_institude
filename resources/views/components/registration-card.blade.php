@@ -43,24 +43,22 @@
 
     <div class="registration-card-frame">
         <article class="registration-card" aria-label="Registration card for {{ $student->name }}">
-            <img class="registration-card__template" src="{{ asset('images/registration-card-template.png') }}" alt="Registration Card Background" crossorigin="anonymous">
+            <img class="registration-card__template" src="{{ asset('images/registration-card-template.png') }}" alt="Registration Card Background" crossorigin="anonymous" onerror="this.style.display='none';">
 
-            {{-- Course Name directly below Registration Card badge --}}
             <div class="rc-course-subtitle">
                 {{ $courseTitle }}
             </div>
 
-            {{-- Serial No. line --}}
             <div class="rc-field rc-field--serial">
                 Serial No. <span class="rc-serial-num">{{ $serialNumber }}</span>
             </div>
 
             <aside class="rc-meta-right">
-                <figure class="registration-card__photo">
+                <figure class="registration-card__photo" data-photo-box>
                     @if ($studentPhotoUrl)
-                        <img src="{{ $studentPhotoUrl }}" alt="Photo of {{ $student->name }}" crossorigin="anonymous" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'w-full h-full bg-slate-100 flex items-center justify-center text-[8px] text-slate-400\'>NO PHOTO</div>';">
+                        <img src="{{ $studentPhotoUrl }}" alt="Photo of {{ $student->name }}" crossorigin="anonymous" onerror="this.onerror=null; this.closest('[data-photo-box]').innerHTML='<div style=\'width:100%;height:100%;background:#ffffff;display:flex;align-items:center;justify-content:center;font-size:10px;color:#64748b;\'>NO PHOTO</div>';">
                     @else
-                        <div class="w-full h-full bg-slate-100 flex items-center justify-center text-[8px] text-slate-400">
+                        <div style="width:100%;height:100%;background:#ffffff;display:flex;align-items:center;justify-content:center;font-size:10px;color:#64748b;">
                             NO PHOTO
                         </div>
                     @endif
@@ -133,7 +131,7 @@
             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
             </svg>
-            📥 Download PDF (~3MB)
+            📥 Download PDF
         </button>
 
         <button type="button" data-download-image class="rounded-xl bg-blue-600 hover:bg-blue-700 px-6 py-3 text-xs font-black uppercase tracking-wider text-white shadow-xl transition cursor-pointer active:scale-95 flex items-center gap-2 border border-blue-500">
@@ -150,16 +148,13 @@
         @endif
     </nav>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html-to-image/1.11.11/html-to-image.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const cardEl = document.querySelector('.registration-card');
             const studentName = @json($student->name ?? 'Student');
             const cleanName = studentName.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Student';
-
-            const PDF_SCALE = 4;
-            const PDF_JPEG_QUALITY = 0.92;
 
             async function waitForImages(container) {
                 const imgs = Array.from(container.querySelectorAll('img'));
@@ -177,93 +172,26 @@
                 }));
             }
 
-            function oklchToRgb(colorValue) {
-                if (!colorValue || !colorValue.includes('oklch')) return colorValue;
-
-                const temp = document.createElement('span');
-                temp.style.color = colorValue;
-                temp.style.display = 'none';
-                document.body.appendChild(temp);
-                const resolved = getComputedStyle(temp).color;
-                document.body.removeChild(temp);
-                return resolved && !resolved.includes('oklch') ? resolved : 'rgb(15, 23, 42)';
-            }
-
-            function sanitizeOklchStyles(rootEl) {
-                const elements = [rootEl, ...rootEl.querySelectorAll('*')];
-                const backups = [];
-                const propsToCheck = [
-                    'color',
-                    'backgroundColor',
-                    'borderColor',
-                    'borderTopColor',
-                    'borderRightColor',
-                    'borderBottomColor',
-                    'borderLeftColor',
-                    'outlineColor',
-                    'fill',
-                    'stroke'
-                ];
-
-                elements.forEach((el) => {
-                    const computed = getComputedStyle(el);
-                    const savedInline = {};
-
-                    propsToCheck.forEach((prop) => {
-                        const val = computed[prop];
-                        if (val && val.includes('oklch')) {
-                            savedInline[prop] = el.style[prop];
-                            el.style[prop] = oklchToRgb(val);
-                        }
-                    });
-
-                    if (computed.boxShadow && computed.boxShadow.includes('oklch')) {
-                        savedInline.boxShadow = el.style.boxShadow;
-                        el.style.boxShadow = 'none';
-                    }
-
-                    if (Object.keys(savedInline).length > 0) {
-                        backups.push({ el, savedInline });
-                    }
-                });
-
-                return function restoreStyles() {
-                    backups.forEach(({ el, savedInline }) => {
-                        Object.keys(savedInline).forEach((prop) => {
-                            el.style[prop] = savedInline[prop];
-                        });
-                    });
-                };
-            }
-
-            async function renderCardCanvas(scaleValue = PDF_SCALE) {
+            async function captureRegistrationJpeg(pixelRatio = 3, quality = 0.96) {
                 if (!cardEl) {
                     throw new Error('Registration card element not found');
                 }
-                if (typeof html2canvas === 'undefined') {
-                    throw new Error('html2canvas is not loaded');
+                if (!window.htmlToImage || typeof window.htmlToImage.toJpeg !== 'function') {
+                    throw new Error('html-to-image is not loaded');
                 }
 
                 await waitForImages(cardEl);
-                const restore = sanitizeOklchStyles(cardEl);
+                await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
-                try {
-                    const canvas = await html2canvas(cardEl, {
-                        scale: scaleValue,
-                        useCORS: true,
-                        allowTaint: false,
-                        logging: false,
-                        backgroundColor: '#ffffff'
-                    });
-
-                    if (!canvas || canvas.width === 0 || canvas.height === 0) {
-                        throw new Error('Canvas rendered with zero dimensions');
-                    }
-
-                    return canvas;
-                } finally {
-                    restore();
-                }
+                return await window.htmlToImage.toJpeg(cardEl, {
+                    quality,
+                    pixelRatio,
+                    width: cardEl.offsetWidth,
+                    height: cardEl.offsetHeight,
+                    backgroundColor: '#ffffff',
+                    skipFonts: true,
+                    cacheBust: true
+                });
             }
 
             async function downloadPDF(btnElement) {
@@ -275,42 +203,29 @@
                         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                     </svg>
-                    <span>~3MB PDF তৈরি হচ্ছে...</span>
+                    <span>PDF তৈরি হচ্ছে...</span>
                 `;
                 btnElement.disabled = true;
 
                 try {
-                    const canvas = await renderCardCanvas(PDF_SCALE);
-                    const imgData = canvas.toDataURL('image/jpeg', PDF_JPEG_QUALITY);
+                    const imgData = await captureRegistrationJpeg(3, 0.96);
                     const jsPDFConstructor = window.jspdf?.jsPDF || window.jsPDF;
 
                     if (!jsPDFConstructor) {
                         throw new Error('jsPDF is not loaded');
                     }
 
-                    const pdf = new jsPDFConstructor('portrait', 'mm', 'a4');
-                    const pageWidth = pdf.internal.pageSize.getWidth();
-                    const pageHeight = pdf.internal.pageSize.getHeight();
-                    const imgRatio = canvas.width / canvas.height;
-                    const pageRatio = pageWidth / pageHeight;
+                    const pdf = new jsPDFConstructor({
+                        orientation: 'portrait',
+                        unit: 'mm',
+                        format: 'a4',
+                        compress: true
+                    });
 
-                    let renderWidth = pageWidth;
-                    let renderHeight = pageHeight;
-                    let offsetX = 0;
-                    let offsetY = 0;
-
-                    if (imgRatio > pageRatio) {
-                        renderHeight = pageWidth / imgRatio;
-                        offsetY = (pageHeight - renderHeight) / 2;
-                    } else {
-                        renderWidth = pageHeight * imgRatio;
-                        offsetX = (pageWidth - renderWidth) / 2;
-                    }
-
-                    pdf.addImage(imgData, 'JPEG', offsetX, offsetY, renderWidth, renderHeight, undefined, 'FAST');
+                    pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
                     pdf.save(`RegistrationCard_${cleanName}.pdf`);
                 } catch (err) {
-                    console.error('PDF error:', err);
+                    console.error('Registration Card PDF error:', err);
                     alert('PDF তৈরি করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
                 } finally {
                     btnElement.innerHTML = originalHTML;
@@ -332,15 +247,15 @@
                 btnElement.disabled = true;
 
                 try {
-                    const canvas = await renderCardCanvas(3);
+                    const imageUri = await captureRegistrationJpeg(3, 0.96);
                     const link = document.createElement('a');
-                    link.download = `RegistrationCard_${cleanName}.png`;
-                    link.href = canvas.toDataURL('image/png', 1.0);
+                    link.download = `RegistrationCard_${cleanName}.jpg`;
+                    link.href = imageUri;
                     document.body.appendChild(link);
                     link.click();
                     document.body.removeChild(link);
                 } catch (err) {
-                    console.error('Image error:', err);
+                    console.error('Registration Card Image error:', err);
                     alert('ছবি ডাউনলোড করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
                 } finally {
                     btnElement.innerHTML = originalHTML;
@@ -349,11 +264,17 @@
             }
 
             document.querySelectorAll('[data-download-pdf]').forEach(btn => {
-                btn.addEventListener('click', function () { downloadPDF(this); });
+                btn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    downloadPDF(this);
+                });
             });
 
             document.querySelectorAll('[data-download-image]').forEach(btn => {
-                btn.addEventListener('click', function () { downloadImage(this); });
+                btn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    downloadImage(this);
+                });
             });
         });
     </script>

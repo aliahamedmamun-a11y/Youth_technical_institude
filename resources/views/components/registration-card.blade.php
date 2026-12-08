@@ -18,7 +18,7 @@
         ->first();
 
     $headSignatureUrl = $branchApp?->director_signature_path
-        ? asset('storage/' . $branchApp->director_signature_path)
+        ? asset('storage/' . ltrim($branchApp->director_signature_path, '/'))
         : null;
 
     $studentPhotoUrl = null;
@@ -40,15 +40,12 @@
 
     <div class="registration-card-frame">
         <article class="registration-card" aria-label="Registration card for {{ $student->name }}">
-            {{-- Background registration card template containing layout and static borders/text --}}
             <img class="registration-card__template" src="{{ asset('images/registration-card-template.png') }}" alt="Registration Card Background" crossorigin="anonymous">
 
-            {{-- Dynamic Serial No overlay --}}
             <div class="rc-field rc-field--serial">
                 {{ $serial ?? sprintf('%06d', $student->id) }}
             </div>
 
-            {{-- Top Right Photo and QR Code Overlay --}}
             <aside class="rc-meta-right">
                 <figure class="registration-card__photo">
                     @if ($studentPhotoUrl)
@@ -67,7 +64,6 @@
                 @endif
             </aside>
 
-            {{-- Main Data Rows Overlays --}}
             <div class="registration-card__data-box">
                 <div class="rc-row">
                     <span class="rc-label">Registration Number</span><span class="rc-sep">:</span>
@@ -116,8 +112,8 @@
             </div>
 
             @if ($headSignatureUrl)
-                <div class="rc-head-signature">
-                    <img src="{{ $headSignatureUrl }}" alt="Signature of Head of Institute" crossorigin="anonymous">
+                <div class="rc-head-signature" data-rc-signature>
+                    <img src="{{ $headSignatureUrl }}" alt="Signature of Head of Institute" crossorigin="anonymous" onerror="this.closest('[data-rc-signature]')?.remove();">
                 </div>
             @endif
         </article>
@@ -153,7 +149,6 @@
             const studentName = @json($student->name ?? 'Student');
             const cleanName = studentName.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'Student';
 
-            // ~3 MB PDF সাইজের জন্য টিউনিং প্যারামিটার
             const PDF_SCALE = 4;
             const PDF_JPEG_QUALITY = 0.92;
 
@@ -163,7 +158,11 @@
                     if (img.complete && img.naturalWidth > 0) return Promise.resolve();
                     return new Promise((resolve) => {
                         img.addEventListener('load', resolve, { once: true });
-                        img.addEventListener('error', resolve, { once: true });
+                        img.addEventListener('error', () => {
+                            const sigWrap = img.closest('[data-rc-signature]');
+                            if (sigWrap) sigWrap.remove();
+                            resolve();
+                        }, { once: true });
                         setTimeout(resolve, 3000);
                     });
                 }));
@@ -303,7 +302,7 @@
                     pdf.save(`RegistrationCard_${cleanName}.pdf`);
                 } catch (err) {
                     console.error('PDF error:', err);
-                    alert('PDF তৈরি করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
+                    alert('PDF তৈরি করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
                 } finally {
                     btnElement.innerHTML = originalHTML;
                     btnElement.disabled = false;
@@ -333,7 +332,7 @@
                     document.body.removeChild(link);
                 } catch (err) {
                     console.error('Image error:', err);
-                    alert('ছবি ডাউনলোড করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
+                    alert('ছবি ডাউনলোড করতে সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
                 } finally {
                     btnElement.innerHTML = originalHTML;
                     btnElement.disabled = false;

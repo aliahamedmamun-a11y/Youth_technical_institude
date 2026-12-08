@@ -26,6 +26,7 @@
     color: #000000;
     background: #ffffff;
     font-family: 'Times New Roman', Times, serif !important;
+    font-weight: 400;
 }
 
 .registration-card * {
@@ -43,12 +44,29 @@
     pointer-events: none;
 }
 
-/* Serial No. positioned cleanly above Registration Number */
+/* Course subtitle directly under Registration Card badge */
+.rc-course-subtitle {
+    position: absolute;
+    z-index: 10;
+    top: 17.5%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 66%;
+    text-align: center;
+    font-size: clamp(1rem, 1.85vw, 1.5rem);
+    font-weight: 700;
+    color: #000000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Serial No. line ("Serial No. 036635") */
 .rc-field {
     position: absolute;
     z-index: 10;
-    font-size: clamp(0.78rem, 1.35vw, 1.05rem);
-    font-weight: 600;
+    font-size: clamp(0.95rem, 1.72vw, 1.38rem);
+    font-weight: 400;
     color: #000000;
     white-space: nowrap;
     transform: translateY(-50%);
@@ -56,46 +74,49 @@
 
 .rc-field--serial {
     top: 23.2%;
-    left: 19.5%;
-    font-size: clamp(0.82rem, 1.4vw, 1.1rem);
-    font-weight: 700;
-    color: #000000;
+    left: 11.5%;
+}
+
+.rc-serial-num {
+    color: #b91c1c;
+    font-weight: 400;
+    margin-left: 0.25rem;
 }
 
 /* Main Information rows aligned with clean inner margin */
 .registration-card__data-box {
     position: absolute;
-    top: 27.6%;
+    top: 27.4%;
     left: 11.5%;
     right: 11.5%;
     display: flex;
     flex-direction: column;
-    gap: clamp(0.55rem, 1.25vw, 1.05rem);
+    gap: clamp(0.5rem, 1.18vw, 0.98rem);
     z-index: 10;
 }
 
 .rc-row {
     display: grid;
-    grid-template-columns: 30% 4% 66%;
+    grid-template-columns: 31% 4% 65%;
     align-items: baseline;
-    font-size: clamp(0.76rem, 1.3vw, 1rem);
+    font-size: clamp(0.92rem, 1.68vw, 1.34rem);
     line-height: 1.2;
 }
 
 .rc-label {
-    font-weight: 700;
+    font-weight: 400;
     color: #000000;
     white-space: nowrap;
 }
 
 .rc-sep {
     text-align: center;
-    font-weight: 700;
+    font-weight: 400;
     color: #000000;
 }
 
 .rc-val {
-    font-weight: 600;
+    font-weight: 400;
     color: #000000;
     overflow: hidden;
     text-overflow: ellipsis;

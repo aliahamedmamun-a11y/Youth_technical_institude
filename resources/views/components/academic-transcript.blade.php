@@ -26,6 +26,22 @@
     $headSignatureUrl = $branchApp?->director_signature_path
         ? asset('storage/' . ltrim($branchApp->director_signature_path, '/'))
         : null;
+
+    $resolvedGradingRows = !empty($gradingScale) ? $gradingScale : [
+        ['range' => '80 or Above', 'grade' => 'A+', 'gp' => '4.00'],
+        ['range' => '75 - Below 80', 'grade' => 'A', 'gp' => '3.75'],
+        ['range' => '70 - Below 75', 'grade' => 'A-', 'gp' => '3.50'],
+        ['range' => '65 - Below 70', 'grade' => 'B+', 'gp' => '3.25'],
+        ['range' => '60 - Below 65', 'grade' => 'B', 'gp' => '3.00'],
+        ['range' => '55 - Below 60', 'grade' => 'B-', 'gp' => '2.75'],
+        ['range' => '50 - Below 55', 'grade' => 'C+', 'gp' => '2.50'],
+        ['range' => '45 - Below 50', 'grade' => 'C', 'gp' => '2.25'],
+        ['range' => '40 - Below 45', 'grade' => 'D', 'gp' => '2.00'],
+        ['range' => 'Below 40', 'grade' => 'F', 'gp' => '0.00'],
+    ];
+
+    $fallbackQr = $student->qr_code
+        ?? 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' . urlencode(url()->current());
 @endphp
 
 @vite(['resources/css/app.css', 'resources/css/academic-transcript.css', 'resources/js/app.js'])
@@ -35,7 +51,14 @@
 
     <div class="transcript-stack">
         @foreach ($pages as $page)
-            @php($result = $page['result'])
+            @php
+                $result = $page['result'] ?? null;
+                $pageQr = $page['verificationQrCode'] ?? $fallbackQr;
+                $rawPubDate = $page['publishedAt'] ?? $result?->published_at ?? $student->publication_date ?? $student->created_at ?? now();
+                $formattedPubDate = $rawPubDate instanceof \Carbon\CarbonInterface
+                    ? $rawPubDate->format('d M Y')
+                    : \Illuminate\Support\Carbon::parse((string) $rawPubDate)->format('d M Y');
+            @endphp
 
             <article class="transcript-page" data-transcript-page aria-label="Academic transcript page {{ $loop->iteration }} of {{ $loop->count }} for {{ $student->name }}">
                 <img class="transcript-template" src="{{ $transcriptTemplateUrl }}" alt="" crossorigin="anonymous" loading="eager" onerror="this.style.display='none';">
@@ -62,6 +85,29 @@
                     <div class="ts-row"><span class="ts-label">Final CGPA</span><span class="ts-sep">:</span><span class="ts-val">{{ $cumulativeGpa !== null ? number_format((float) $cumulativeGpa, 2) : '—' }}</span></div>
                     <div class="ts-row"><span class="ts-label">Letter Grade</span><span class="ts-sep">:</span><span class="ts-val">{{ $letterGrade ?? $student->grade ?? '—' }}</span></div>
                 </div>
+
+                {{-- Grading System Box (Top Right) --}}
+                <aside class="ts-grading-box" aria-label="Grading System">
+                    <div class="ts-grading-title">Grading System</div>
+                    <table class="ts-grading-table">
+                        <thead>
+                            <tr>
+                                <th>% of Marks</th>
+                                <th>Grade</th>
+                                <th>GP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($resolvedGradingRows as $row)
+                                <tr>
+                                    <td>{{ $row['range'] ?? ($row[0] ?? '') }}</td>
+                                    <td>{{ $row['grade'] ?? ($row[1] ?? '') }}</td>
+                                    <td>{{ $row['gp'] ?? ($row[2] ?? '') }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </aside>
 
                 <div class="transcript-main-table-container">
                     <table class="ts-table" aria-label="Subjects and Marks">
@@ -98,14 +144,12 @@
                     </table>
                 </div>
 
-                @if($page['verificationQrCode'] ?? $student->qr_code)
-                    <div class="ts-field ts-footer-qr">
-                        <img src="{{ $page['verificationQrCode'] ?? $student->qr_code }}" alt="Verification QR Code" crossorigin="anonymous">
+                {{-- Bottom Left QR Code & Result Published Date --}}
+                <div class="ts-bottom-left-meta">
+                    <div class="ts-footer-qr">
+                        <img src="{{ $pageQr }}" alt="Verification QR Code" crossorigin="anonymous" onerror="this.style.display='none';">
                     </div>
-                @endif
-
-                <div class="ts-footer-note">
-                    N.B.: Scan QR code to verify.
+                    <div class="ts-published-date">Result Published: {{ $formattedPubDate }}</div>
                 </div>
 
                 @if ($headSignatureUrl)
@@ -188,7 +232,7 @@
                         const canvas = await html2canvas(page, {
                             scale: 3,
                             useCORS: true,
-                            allowTaint: false,
+                            allowTaint: true,
                             backgroundColor: '#ffffff',
                             logging: false
                         });
@@ -256,7 +300,7 @@
                         html2canvas(firstPage, {
                             scale: 3,
                             useCORS: true,
-                            allowTaint: false,
+                            allowTaint: true,
                             backgroundColor: '#ffffff',
                             logging: false
                         }).then(canvas => {

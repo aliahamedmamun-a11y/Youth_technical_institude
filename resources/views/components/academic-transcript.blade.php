@@ -81,12 +81,26 @@
                     ? $rawPubDate->format('d M Y')
                     : \Illuminate\Support\Carbon::parse((string) $rawPubDate)->format('d M Y');
 
+                $semLabel = $page['semesterName'] ?? $result?->semester ?? 'Semester';
+
+                $semWeighted = 0;
                 $semCredits = 0;
                 foreach ($pageSubjects as $sub) {
                     if ($sub && isset($sub->credit) && (float) $sub->credit > 0) {
-                        $semCredits += (float) $sub->credit;
+                        $cr = (float) $sub->credit;
+                        $semCredits += $cr;
+                        if (isset($sub->grade_point) && $sub->grade_point !== null && $sub->grade_point !== '') {
+                            $semWeighted += ($cr * (float) $sub->grade_point);
+                        }
                     }
                 }
+
+                $displaySemGpa = ($result?->gpa !== null && $result?->gpa !== '')
+                    ? number_format((float) $result->gpa, 2)
+                    : ($semCredits > 0 ? number_format($semWeighted / $semCredits, 2) : ($computedCgpa !== null ? number_format($computedCgpa, 2) : '—'));
+
+                $displayResult = $page['outcome']
+                    ?? ($result?->status === 'published' ? 'Passed' : ($result?->status ?? ($semCredits > 0 ? 'Passed' : '—')));
             @endphp
 
             <article class="transcript-page" data-transcript-page aria-label="Academic transcript page {{ $loop->iteration }} of {{ $loop->count }} for {{ $student->name }}">
@@ -97,7 +111,7 @@
                 </div>
 
                 <div class="ts-field ts-field--semester">
-                    {{ $page['semesterName'] ?? $result?->semester ?? '—' }}
+                    {{ $semLabel }}
                 </div>
 
                 <div class="transcript-student-info-box">
@@ -158,6 +172,15 @@
                                     <td>{{ isset($subject?->grade_point) && $subject->grade_point !== null && $subject->grade_point !== '' ? number_format((float) $subject->grade_point, 2) : '' }}</td>
                                 </tr>
                             @endforeach
+
+                            <tr class="ts-summary-row">
+                                <td colspan="3" style="text-align: left; padding-left: 12px; font-weight: 700;">{{ $semLabel }} GPA</td>
+                                <td colspan="2" style="text-align: right; padding-right: 12px; font-weight: 700; color: #000000;">{{ $displaySemGpa }}</td>
+                            </tr>
+                            <tr class="ts-summary-row">
+                                <td colspan="3" style="text-align: left; padding-left: 12px; font-weight: 700;">Result</td>
+                                <td colspan="2" style="text-align: right; padding-right: 12px; font-weight: 700; color: #000000;">{{ $displayResult }}</td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -249,7 +272,7 @@
                         const canvas = await html2canvas(page, {
                             scale: 3,
                             useCORS: true,
-                            allowTaint: false,
+                            allowTaint: true,
                             backgroundColor: '#ffffff',
                             logging: false
                         });
@@ -317,7 +340,7 @@
                         html2canvas(firstPage, {
                             scale: 3,
                             useCORS: true,
-                            allowTaint: false,
+                            allowTaint: true,
                             backgroundColor: '#ffffff',
                             logging: false
                         }).then(canvas => {

@@ -112,10 +112,36 @@
 
                 $displaySemGpa = ($result?->gpa !== null && $result?->gpa !== '')
                     ? number_format((float) $result->gpa, 2)
-                    : ($semCredits > 0 ? number_format($semWeighted / $semCredits, 2) : ($computedCgpa !== null ? number_format($computedCgpa, 2) : '—'));
+                    : ($semCredits > 0 ? number_format($semWeighted / $semCredits, 2) : '');
 
-                $displayResult = $page['outcome']
-                    ?? ($result?->status === 'published' ? 'Passed' : ($result?->status ?? ($semCredits > 0 ? 'Passed' : '—')));
+                $rawStatus = strtolower(trim((string) ($page['outcome'] ?? $result?->status ?? '')));
+                $hasGrades = $pageSubjects->contains(function ($sub) {
+                    return $sub && (
+                        (isset($sub->grade_point) && $sub->grade_point !== null && $sub->grade_point !== '') ||
+                        (isset($sub->grade) && trim((string) $sub->grade) !== '')
+                    );
+                });
+                $hasGpa = ($result?->gpa !== null && $result?->gpa !== '');
+
+                if (in_array($rawStatus, ['failed', 'fail', 'f'])) {
+                    $displayResult = 'Failed';
+                } elseif (in_array($rawStatus, ['passed', 'pass', 'published'])) {
+                    $displayResult = 'Passed';
+                } elseif ($rawStatus !== '' && !in_array($rawStatus, ['pending', 'draft', 'unpublished', 'none', 'null', '—', '-'])) {
+                    $displayResult = ucfirst($rawStatus);
+                } elseif ($hasGpa || $hasGrades) {
+                    $hasFailedSubject = $pageSubjects->contains(function ($sub) {
+                        if (!$sub) return false;
+                        $subGrade = strtoupper(trim((string) ($sub->grade ?? '')));
+                        $subGp = (isset($sub->grade_point) && $sub->grade_point !== null && $sub->grade_point !== '')
+                            ? (float) $sub->grade_point
+                            : null;
+                        return $subGrade === 'F' || ($subGp !== null && $subGp <= 0);
+                    });
+                    $displayResult = $hasFailedSubject ? 'Failed' : 'Passed';
+                } else {
+                    $displayResult = '';
+                }
             @endphp
 
             <article class="transcript-page" data-transcript-page aria-label="Academic transcript page {{ $loop->iteration }} of {{ $loop->count }} for {{ $student->name }}">

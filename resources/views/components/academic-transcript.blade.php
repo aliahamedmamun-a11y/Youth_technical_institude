@@ -272,9 +272,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const screen = document.querySelector('.transcript-screen');
-            const doc = document.querySelector('.transcript-stack');
-
             async function waitForAssetsReady(container) {
                 const imgs = Array.from(container.querySelectorAll('img'));
                 await Promise.all(imgs.map((img) => {
@@ -295,7 +292,7 @@
                 await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
             }
 
-            async function captureAllPagesSharp() {
+            async function captureExactTemplatePages() {
                 const pages = Array.from(document.querySelectorAll('[data-transcript-page]'));
                 if (!pages.length || typeof html2canvas === 'undefined') {
                     return [];
@@ -303,32 +300,26 @@
 
                 await waitForAssetsReady(document);
 
-                const prevScrollX = window.scrollX;
-                const prevScrollY = window.scrollY;
-                const wasExporting = screen ? screen.classList.contains('is-exporting') : false;
-
-                if (screen) {
-                    screen.classList.add('is-exporting');
-                }
-                await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-
+                const captureScale = Math.max(2, Math.min(3, window.devicePixelRatio || 2));
                 const canvases = [];
-                try {
-                    for (const page of pages) {
-                        const canvas = await html2canvas(page, {
-                            scale: 2,
-                            useCORS: true,
-                            allowTaint: true,
-                            backgroundColor: '#ffffff',
-                            logging: false
-                        });
-                        canvases.push(canvas);
-                    }
-                } finally {
-                    if (screen && !wasExporting) {
-                        screen.classList.remove('is-exporting');
-                    }
-                    window.scrollTo(prevScrollX, prevScrollY);
+
+                for (const page of pages) {
+                    const rect = page.getBoundingClientRect();
+                    const prevShadow = page.style.boxShadow;
+                    page.style.boxShadow = 'none';
+
+                    const canvas = await html2canvas(page, {
+                        width: Math.round(rect.width),
+                        height: Math.round(rect.height),
+                        scale: captureScale,
+                        useCORS: true,
+                        allowTaint: true,
+                        backgroundColor: '#ffffff',
+                        logging: false
+                    });
+
+                    page.style.boxShadow = prevShadow;
+                    canvases.push(canvas);
                 }
 
                 return canvases;
@@ -344,7 +335,7 @@
                 }
 
                 try {
-                    const canvases = await captureAllPagesSharp();
+                    const canvases = await captureExactTemplatePages();
                     if (!canvases.length) {
                         window.print();
                         return;
@@ -411,7 +402,7 @@
                     downloadImgBtn.disabled = true;
 
                     try {
-                        const canvases = await captureAllPagesSharp();
+                        const canvases = await captureExactTemplatePages();
                         const firstCanvas = canvases[0] || null;
                         if (firstCanvas) {
                             const studentName = '{{ Str::slug($student->name) }}' || 'student';

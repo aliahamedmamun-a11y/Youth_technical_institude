@@ -300,18 +300,13 @@
 
                 await waitForAssetsReady(document);
 
-                const captureScale = Math.max(2, Math.min(3, window.devicePixelRatio || 2));
                 const canvases = [];
-
                 for (const page of pages) {
-                    const rect = page.getBoundingClientRect();
                     const prevShadow = page.style.boxShadow;
                     page.style.boxShadow = 'none';
 
                     const canvas = await html2canvas(page, {
-                        width: Math.round(rect.width),
-                        height: Math.round(rect.height),
-                        scale: captureScale,
+                        scale: 2,
                         useCORS: true,
                         allowTaint: true,
                         backgroundColor: '#ffffff',

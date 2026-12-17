@@ -27,7 +27,7 @@
         ? asset('storage/' . ltrim($branchApp->director_signature_path, '/'))
         : null;
 
-    $resolvedGradingRows = !empty($gradingScale) ? $gradingScale : [
+    $defaultGradingRows = [
         ['range' => '80 or Above', 'grade' => 'A+', 'gp' => '4.00'],
         ['range' => '75 - Below 80', 'grade' => 'A', 'gp' => '3.75'],
         ['range' => '70 - Below 75', 'grade' => 'A-', 'gp' => '3.50'],
@@ -39,6 +39,21 @@
         ['range' => '40 - Below 45', 'grade' => 'D', 'gp' => '2.00'],
         ['range' => 'Below 40', 'grade' => 'F', 'gp' => '0.00'],
     ];
+
+    $resolvedGradingRows = collect(!empty($gradingScale) ? $gradingScale : $defaultGradingRows)
+        ->map(function ($row) {
+            $arr = is_array($row) ? $row : (array) $row;
+            $range = $arr['range'] ?? $arr['marks'] ?? $arr['percentage'] ?? ($arr[0] ?? '');
+            $grade = $arr['grade'] ?? $arr['letter_grade'] ?? ($arr[1] ?? '');
+            $gp = $arr['gp'] ?? $arr['grade_point'] ?? $arr['gpa'] ?? $arr['point'] ?? ($arr[2] ?? '');
+
+            return [
+                'range' => $range,
+                'grade' => $grade,
+                'gp' => ($gp !== '' && $gp !== null) ? number_format((float) $gp, 2) : '',
+            ];
+        })
+        ->all();
 
     $fallbackQr = $student->qr_code
         ?? 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' . urlencode(url()->current());
@@ -142,9 +157,9 @@
                         <tbody>
                             @foreach ($resolvedGradingRows as $row)
                                 <tr>
-                                    <td>{{ $row['range'] ?? ($row[0] ?? '') }}</td>
-                                    <td>{{ $row['grade'] ?? ($row[1] ?? '') }}</td>
-                                    <td>{{ $row['gp'] ?? ($row[2] ?? '') }}</td>
+                                    <td>{{ $row['range'] }}</td>
+                                    <td>{{ $row['grade'] }}</td>
+                                    <td>{{ $row['gp'] }}</td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -172,14 +187,18 @@
                                     <td>{{ isset($subject?->grade_point) && $subject->grade_point !== null && $subject->grade_point !== '' ? number_format((float) $subject->grade_point, 2) : '' }}</td>
                                 </tr>
                             @endforeach
+                        </tbody>
+                    </table>
 
-                            <tr class="ts-summary-row">
-                                <td colspan="3" style="text-align: left; padding-left: 12px; font-weight: 700;">{{ $semLabel }} GPA</td>
-                                <td colspan="2" style="text-align: right; padding-right: 12px; font-weight: 700; color: #000000;">{{ $displaySemGpa }}</td>
+                    <table class="ts-result-summary-box" aria-label="Semester GPA and Result">
+                        <tbody>
+                            <tr>
+                                <td>{{ $semLabel }} GPA</td>
+                                <td>{{ $displaySemGpa }}</td>
                             </tr>
-                            <tr class="ts-summary-row">
-                                <td colspan="3" style="text-align: left; padding-left: 12px; font-weight: 700;">Result</td>
-                                <td colspan="2" style="text-align: right; padding-right: 12px; font-weight: 700; color: #000000;">{{ $displayResult }}</td>
+                            <tr>
+                                <td>Result</td>
+                                <td>{{ $displayResult }}</td>
                             </tr>
                         </tbody>
                     </table>

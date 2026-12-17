@@ -77,20 +77,20 @@
     position: absolute;
     top: 22.3%;
     left: 10.6%;
-    width: 56%;
+    width: 54%;
     display: flex;
     flex-direction: column;
-    gap: clamp(0.08rem, 0.25vw, 0.2rem);
+    gap: clamp(0.06rem, 0.2vw, 0.16rem);
     font-family: 'Times New Roman', Times, serif !important;
-    font-size: clamp(0.7rem, 1.22vw, 0.88rem);
-    line-height: 1.28;
+    font-size: clamp(0.68rem, 1.18vw, 0.85rem);
+    line-height: 1.24;
     z-index: 10;
     background: transparent !important;
 }
 
 .ts-row {
     display: grid;
-    grid-template-columns: 34% 4% 62%;
+    grid-template-columns: 35% 4% 61%;
     align-items: baseline;
     background: transparent !important;
 }
@@ -114,6 +114,44 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     padding-left: 0.2rem;
+}
+
+/* Top-Right Grading System Box */
+.ts-grading-box {
+    position: absolute;
+    top: 20.6%;
+    right: 10.6%;
+    width: 21.5%;
+    z-index: 12;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid #000000;
+}
+
+.ts-grading-title {
+    padding: 0.14rem 0.25rem;
+    text-align: center;
+    font-size: clamp(0.56rem, 0.95vw, 0.7rem);
+    font-weight: 700;
+    color: #000000;
+    border-bottom: 1px solid #000000;
+    line-height: 1.15;
+}
+
+.ts-grading-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: clamp(0.48rem, 0.78vw, 0.58rem);
+    line-height: 1.12;
+}
+
+.ts-grading-table th,
+.ts-grading-table td {
+    border: 1px solid #000000;
+    padding: 0.08rem 0.18rem;
+    text-align: center;
+    font-weight: 700;
+    color: #000000;
+    white-space: nowrap;
 }
 
 /* Main Result Table Placement */
@@ -171,15 +209,28 @@
     color: #000000;
 }
 
-/* Footer elements */
-.ts-footer-qr {
+/* Bottom-Left QR + Result Published Date */
+.ts-bottom-left-meta {
     position: absolute;
-    bottom: 9.2%;
-    left: 12.2%;
-    width: 10.2%;
-    aspect-ratio: 1;
-    z-index: 10;
+    bottom: 8.2%;
+    left: 11.2%;
+    width: 15%;
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
     background: transparent !important;
+}
+
+.ts-footer-qr {
+    width: 56%;
+    aspect-ratio: 1;
+    background: #ffffff;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .ts-footer-qr img {
@@ -189,16 +240,13 @@
     object-fit: contain;
 }
 
-.ts-footer-note {
-    position: absolute;
-    bottom: 7.4%;
-    left: 10.6%;
-    font-size: clamp(0.56rem, 0.95vw, 0.68rem);
+.ts-published-date {
+    font-size: clamp(0.5rem, 0.82vw, 0.62rem);
     font-weight: 700;
     color: #000000;
-    max-width: 28%;
-    line-height: 1.2;
-    z-index: 10;
+    text-align: center;
+    white-space: nowrap;
+    line-height: 1.15;
 }
 
 .ts-head-signature {

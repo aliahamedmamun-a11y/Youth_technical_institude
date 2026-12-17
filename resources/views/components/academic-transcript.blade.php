@@ -24,7 +24,7 @@
             ->first();
 
     $headSignatureUrl = $branchApp?->director_signature_path
-        ? asset('storage/' . $branchApp->director_signature_path)
+        ? asset('storage/' . ltrim($branchApp->director_signature_path, '/'))
         : null;
 @endphp
 
@@ -38,20 +38,16 @@
             @php($result = $page['result'])
 
             <article class="transcript-page" data-transcript-page aria-label="Academic transcript page {{ $loop->iteration }} of {{ $loop->count }} for {{ $student->name }}">
-                {{-- Background high-quality clean template image --}}
-                <img class="transcript-template" src="{{ $transcriptTemplateUrl }}" alt="" crossorigin="anonymous" loading="eager">
+                <img class="transcript-template" src="{{ $transcriptTemplateUrl }}" alt="" crossorigin="anonymous" loading="eager" onerror="this.style.display='none';">
 
-                {{-- Dynamic Serial No Overlay --}}
                 <div class="ts-field ts-field--serial">
                     Serial No: {{ str_replace('TRANS-', '', $page['serial'] ?? sprintf('%06d', $student->id)) }}
                 </div>
 
-                {{-- Dynamic Semester Name Header Overlay --}}
                 <div class="ts-field ts-field--semester">
                     {{ $page['semesterName'] ?? $result?->semester ?? '—' }}
                 </div>
 
-                {{-- Student Information Left-Aligned Dynamic Rows --}}
                 <div class="transcript-student-info-box">
                     <div class="ts-row"><span class="ts-label">Name of Student</span><span class="ts-sep">:</span><span class="ts-val">{{ $student->name }}</span></div>
                     <div class="ts-row"><span class="ts-label">Father's Name</span><span class="ts-sep">:</span><span class="ts-val">{{ $student->father_name ?? '—' }}</span></div>
@@ -67,7 +63,6 @@
                     <div class="ts-row"><span class="ts-label">Letter Grade</span><span class="ts-sep">:</span><span class="ts-val">{{ $letterGrade ?? $student->grade ?? '—' }}</span></div>
                 </div>
 
-                {{-- Main Content Academic Subjects Table Overlay - Clean Masked Table --}}
                 <div class="transcript-main-table-container">
                     <table class="ts-table" aria-label="Subjects and Marks">
                         <thead>
@@ -84,30 +79,28 @@
                                 @php($subject = $page['subjects']->get($rowIndex))
                                 <tr data-transcript-subject-row>
                                     <td>{{ $subject?->code ?? '' }}</td>
-                                    <td style="text-align: left; padding-left: 14px;">{{ $subject?->title ?? '' }}</td>
+                                    <td style="text-align: left; padding-left: 12px;">{{ $subject?->title ?? '' }}</td>
                                     <td>{{ $subject ? number_format((float) $subject->credit, 0) : '' }}</td>
                                     <td>{{ $subject?->grade ?? '' }}</td>
                                     <td>{{ $subject?->grade_point !== null ? number_format((float) $subject->grade_point, 2) : '' }}</td>
                                 </tr>
                             @endfor
 
-                            {{-- Semester Summary Statistics Rows --}}
                             <tr class="ts-summary-row">
-                                <td colspan="3" style="text-align: right; padding-right: 14px; font-weight: 800;">{{ $page['semesterName'] ?? $result?->semester ?? '1st Semester' }} GPA</td>
-                                <td colspan="2" style="font-weight: 800; color: #000000; text-align: center;">{{ $result?->gpa !== null ? number_format((float) $result->gpa, 2) : ($cumulativeGpa !== null ? number_format((float) $cumulativeGpa, 2) : '—') }}</td>
+                                <td colspan="3" style="text-align: right; padding-right: 12px; font-weight: 700;">{{ $page['semesterName'] ?? $result?->semester ?? '1st Semester' }} GPA</td>
+                                <td colspan="2" style="font-weight: 700; color: #000000; text-align: center;">{{ $result?->gpa !== null ? number_format((float) $result->gpa, 2) : ($cumulativeGpa !== null ? number_format((float) $cumulativeGpa, 2) : '—') }}</td>
                             </tr>
                             <tr class="ts-summary-row">
-                                <td colspan="3" style="text-align: right; padding-right: 14px; font-weight: 800;">Result</td>
-                                <td colspan="2" style="font-weight: 800; color: #000000; text-align: center;">{{ $page['outcome'] ?? ($result?->status === 'published' ? 'Passed' : ($result?->status ?? '—')) }}</td>
+                                <td colspan="3" style="text-align: right; padding-right: 12px; font-weight: 700;">Result</td>
+                                <td colspan="2" style="font-weight: 700; color: #000000; text-align: center;">{{ $page['outcome'] ?? ($result?->status === 'published' ? 'Passed' : ($result?->status ?? '—')) }}</td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
 
-                {{-- Footer Verification QR Code Layer --}}
                 @if($page['verificationQrCode'] ?? $student->qr_code)
                     <div class="ts-field ts-footer-qr">
-                        <img src="{{ $page['verificationQrCode'] ?? $student->qr_code }}" alt="Verification QR Code">
+                        <img src="{{ $page['verificationQrCode'] ?? $student->qr_code }}" alt="Verification QR Code" crossorigin="anonymous">
                     </div>
                 @endif
 
@@ -116,8 +109,8 @@
                 </div>
 
                 @if ($headSignatureUrl)
-                    <div class="ts-head-signature">
-                        <img src="{{ $headSignatureUrl }}" alt="Branch Signature">
+                    <div class="ts-head-signature" data-ts-signature>
+                        <img src="{{ $headSignatureUrl }}" alt="Branch Signature" crossorigin="anonymous" onerror="this.closest('[data-ts-signature]')?.remove();">
                     </div>
                 @endif
             </article>
@@ -153,23 +146,26 @@
             const doc = document.querySelector('.transcript-stack');
 
             async function prepareDocForCapture() {
-                if (doc) {
-                    const imgs = doc.querySelectorAll('img');
-                    const promises = Array.from(imgs).map(img => {
-                        if (img.complete) return Promise.resolve();
-                        return new Promise(resolve => {
-                            img.onload = resolve;
-                            img.onerror = resolve;
-                        });
+                if (!doc) return;
+                const imgs = Array.from(doc.querySelectorAll('img'));
+                await Promise.all(imgs.map((img) => {
+                    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
+                    return new Promise((resolve) => {
+                        img.addEventListener('load', resolve, { once: true });
+                        img.addEventListener('error', () => {
+                            const sigWrap = img.closest('[data-ts-signature]');
+                            if (sigWrap) sigWrap.remove();
+                            resolve();
+                        }, { once: true });
+                        setTimeout(resolve, 3000);
                     });
-                    await Promise.all(promises);
-                }
-                await new Promise(resolve => setTimeout(resolve, 150));
+                }));
+                await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
             }
 
             async function generateTranscriptPDF(filename, finish) {
                 const pages = document.querySelectorAll('[data-transcript-page]');
-                const jsPDF = window.jspdf ? window.jspdf.jsPDF : null;
+                const jsPDF = window.jspdf?.jsPDF || window.jsPDF;
 
                 if (!pages.length || !jsPDF || typeof html2canvas === 'undefined') {
                     window.print();
@@ -184,26 +180,26 @@
                         orientation: 'portrait',
                         unit: 'mm',
                         format: 'a4',
-                        compress: false
+                        compress: true
                     });
 
                     for (let i = 0; i < pages.length; i++) {
                         const page = pages[i];
                         const canvas = await html2canvas(page, {
-                            scale: 5,
+                            scale: 3,
                             useCORS: true,
-                            allowTaint: true,
-                            logging: false,
-                            dpi: 300
+                            allowTaint: false,
+                            backgroundColor: '#ffffff',
+                            logging: false
                         });
 
-                        const imgData = canvas.toDataURL('image/png');
+                        const imgData = canvas.toDataURL('image/jpeg', 0.94);
 
                         if (i > 0) {
                             pdf.addPage('a4', 'portrait');
                         }
 
-                        pdf.addImage(imgData, 'PNG', 0, 0, 210, 297, undefined, 'NONE');
+                        pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
                     }
 
                     pdf.save(filename);
@@ -224,7 +220,7 @@
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                         </svg>
-                        <span>Ultra HD PDF তৈরি হচ্ছে...</span>
+                        <span>PDF তৈরি হচ্ছে...</span>
                     `;
                     downloadPdfBtn.disabled = true;
 
@@ -247,34 +243,32 @@
                             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                         </svg>
-                        <span>Ultra HD ছবি তৈরি হচ্ছে...</span>
+                        <span>ছবি তৈরি হচ্ছে...</span>
                     `;
                     downloadImgBtn.disabled = true;
 
                     await prepareDocForCapture();
 
                     const studentName = '{{ Str::slug($student->name) }}' || 'student';
+                    const firstPage = document.querySelector('[data-transcript-page]') || doc;
 
-                    if (typeof html2canvas !== 'undefined') {
-                        const firstPage = document.querySelector('[data-transcript-page]') || doc;
+                    if (typeof html2canvas !== 'undefined' && firstPage) {
                         html2canvas(firstPage, {
-                            scale: 5,
+                            scale: 3,
                             useCORS: true,
-                            allowTaint: true,
-                            logging: false,
-                            dpi: 300
+                            allowTaint: false,
+                            backgroundColor: '#ffffff',
+                            logging: false
                         }).then(canvas => {
                             const link = document.createElement('a');
                             link.download = `academic-transcript-${studentName}.png`;
-                            link.href = canvas.toDataURL('image/png');
+                            link.href = canvas.toDataURL('image/png', 1.0);
                             document.body.appendChild(link);
                             link.click();
                             document.body.removeChild(link);
-
-                            downloadImgBtn.innerHTML = originalText;
-                            downloadImgBtn.disabled = false;
                         }).catch(err => {
                             console.error('Image generation error:', err);
+                        }).finally(() => {
                             downloadImgBtn.innerHTML = originalText;
                             downloadImgBtn.disabled = false;
                         });

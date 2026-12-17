@@ -213,14 +213,35 @@
     padding-left: 0.75rem;
 }
 
-/* Semester GPA & Result Summary Rows */
-.ts-summary-row td {
+/* Separate Right-Aligned Summary Box below Main Table */
+.ts-result-summary-box {
+    margin-top: clamp(0.35rem, 0.9vw, 0.7rem);
+    margin-left: auto;
+    width: 44%;
+    border-collapse: collapse;
+    font-family: 'Times New Roman', Times, serif !important;
+    font-size: clamp(0.66rem, 1.15vw, 0.84rem);
+    background: rgba(255, 255, 255, 0.45) !important;
+}
+
+.ts-result-summary-box td {
     border: 1px solid #000000 !important;
-    padding: clamp(0.3rem, 0.72vw, 0.5rem) 0.65rem;
+    padding: clamp(0.24rem, 0.55vw, 0.4rem) 0.55rem;
     font-weight: 700;
-    font-size: clamp(0.68rem, 1.2vw, 0.88rem);
-    background: rgba(255, 255, 255, 0.35) !important;
     color: #000000;
+    background: transparent !important;
+    line-height: 1.18;
+    white-space: nowrap;
+}
+
+.ts-result-summary-box td:first-child {
+    width: 68%;
+    text-align: left;
+}
+
+.ts-result-summary-box td:last-child {
+    width: 32%;
+    text-align: center;
 }
 
 /* Bottom-Left QR + Result Published Date */

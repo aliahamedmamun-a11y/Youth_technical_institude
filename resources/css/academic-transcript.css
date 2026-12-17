@@ -50,7 +50,7 @@
 }
 
 .ts-field--serial {
-    top: 19.8%;
+    top: 20.4%;
     left: 10.6%;
     font-size: clamp(0.72rem, 1.25vw, 0.9rem);
     font-weight: 700;
@@ -58,32 +58,33 @@
     background: transparent !important;
 }
 
+/* Semester badge positioned cleanly below "Academic Transcript" */
 .ts-field--semester {
-    top: 17.6%;
+    top: 19.0%;
     left: 50%;
     transform: translate(-50%, -50%);
-    font-size: clamp(0.68rem, 1.15vw, 0.84rem);
+    font-size: clamp(0.66rem, 1.12vw, 0.82rem);
     font-weight: 700;
     color: #ffffff;
     background: #e11d48;
-    padding: 0.16rem 0.95rem;
+    padding: 0.14rem 0.9rem;
     border-radius: 0.2rem;
     text-align: center;
-    line-height: 1.2;
+    line-height: 1.15;
 }
 
 /* Student Information Block Placement */
 .transcript-student-info-box {
     position: absolute;
-    top: 22.3%;
+    top: 22.6%;
     left: 10.6%;
-    width: 54%;
+    width: 55.5%;
     display: flex;
     flex-direction: column;
-    gap: clamp(0.06rem, 0.2vw, 0.16rem);
+    gap: clamp(0.08rem, 0.24vw, 0.18rem);
     font-family: 'Times New Roman', Times, serif !important;
-    font-size: clamp(0.68rem, 1.18vw, 0.85rem);
-    line-height: 1.24;
+    font-size: clamp(0.7rem, 1.22vw, 0.88rem);
+    line-height: 1.26;
     z-index: 10;
     background: transparent !important;
 }
@@ -121,36 +122,49 @@
     position: absolute;
     top: 20.6%;
     right: 10.6%;
-    width: 21.5%;
+    width: 22%;
     z-index: 12;
-    background: rgba(255, 255, 255, 0.92);
-    border: 1px solid #000000;
+    background: #ffffff;
+    border: 1px solid #9ca3af;
+    border-radius: 2px;
+    overflow: hidden;
 }
 
 .ts-grading-title {
-    padding: 0.14rem 0.25rem;
+    padding: 0.16rem 0.25rem;
     text-align: center;
-    font-size: clamp(0.56rem, 0.95vw, 0.7rem);
+    font-size: clamp(0.56rem, 0.92vw, 0.68rem);
     font-weight: 700;
-    color: #000000;
-    border-bottom: 1px solid #000000;
+    color: #111827;
+    background: #e5e7eb;
+    border-bottom: 1px solid #9ca3af;
     line-height: 1.15;
 }
 
 .ts-grading-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: clamp(0.48rem, 0.78vw, 0.58rem);
-    line-height: 1.12;
+    font-size: clamp(0.46rem, 0.75vw, 0.56rem);
+    line-height: 1.15;
 }
 
-.ts-grading-table th,
-.ts-grading-table td {
-    border: 1px solid #000000;
-    padding: 0.08rem 0.18rem;
-    text-align: center;
+.ts-grading-table th {
+    background: #e5e7eb;
+    color: #111827;
     font-weight: 700;
-    color: #000000;
+    border: 1px solid #9ca3af;
+    padding: 0.1rem 0.16rem;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.ts-grading-table td {
+    background: #ffffff;
+    color: #111827;
+    font-weight: 700;
+    border: 1px solid #9ca3af;
+    padding: 0.08rem 0.16rem;
+    text-align: center;
     white-space: nowrap;
 }
 
@@ -185,28 +199,18 @@
 
 .ts-table td {
     border: 1px solid #000000 !important;
-    padding: clamp(0.3rem, 0.72vw, 0.5rem) 0.35rem;
+    padding: clamp(0.32rem, 0.78vw, 0.55rem) 0.35rem;
     text-align: center;
     font-weight: 700;
     font-size: clamp(0.68rem, 1.2vw, 0.88rem);
     color: #000000;
     background: transparent !important;
-    line-height: 1.2;
+    line-height: 1.22;
 }
 
 .ts-table td:nth-child(2) {
     text-align: left;
     padding-left: 0.75rem;
-}
-
-/* Summary Rows at the bottom of the table */
-.ts-summary-row td {
-    border: 1px solid #000000 !important;
-    padding: clamp(0.3rem, 0.7vw, 0.48rem) 0.65rem;
-    font-weight: 700;
-    font-size: clamp(0.68rem, 1.2vw, 0.88rem);
-    background: rgba(255, 255, 255, 0.35) !important;
-    color: #000000;
 }
 
 /* Bottom-Left QR + Result Published Date */

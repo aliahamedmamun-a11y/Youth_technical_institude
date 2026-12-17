@@ -56,7 +56,7 @@
         ->all();
 
     $fallbackQr = $student->qr_code
-        ?? 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' . urlencode(url()->current());
+        ?? 'https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=' . urlencode(url()->current());
 
     $pagesCollection = collect($pages ?? []);
     $allWeightedPoints = 0;
@@ -274,9 +274,8 @@
         document.addEventListener('DOMContentLoaded', function () {
             const doc = document.querySelector('.transcript-stack');
 
-            async function prepareDocForCapture() {
-                if (!doc) return;
-                const imgs = Array.from(doc.querySelectorAll('img'));
+            async function waitForImagesLoaded(container) {
+                const imgs = Array.from(container.querySelectorAll('img'));
                 await Promise.all(imgs.map((img) => {
                     if (img.complete && img.naturalWidth > 0) return Promise.resolve();
                     return new Promise((resolve) => {
@@ -286,25 +285,72 @@
                             if (sigWrap) sigWrap.remove();
                             resolve();
                         }, { once: true });
-                        setTimeout(resolve, 3000);
+                        setTimeout(resolve, 4000);
                     });
                 }));
+                if (document.fonts && document.fonts.ready) {
+                    await document.fonts.ready;
+                }
                 await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
             }
 
+            async function renderPagesAtFixedA4() {
+                const sourcePages = Array.from(document.querySelectorAll('[data-transcript-page]'));
+                if (!sourcePages.length || typeof html2canvas === 'undefined') {
+                    return [];
+                }
+
+                await waitForImagesLoaded(document);
+
+                const stage = document.createElement('div');
+                stage.className = 'ts-export-stage';
+
+                const clonedPages = sourcePages.map((page) => {
+                    const clone = page.cloneNode(true);
+                    stage.appendChild(clone);
+                    return clone;
+                });
+
+                document.body.appendChild(stage);
+                await waitForImagesLoaded(stage);
+
+                const canvases = [];
+                try {
+                    for (const page of clonedPages) {
+                        const canvas = await html2canvas(page, {
+                            width: 794,
+                            height: 1123,
+                            scale: 3,
+                            useCORS: true,
+                            allowTaint: true,
+                            backgroundColor: '#ffffff',
+                            logging: false
+                        });
+                        canvases.push(canvas);
+                    }
+                } finally {
+                    stage.remove();
+                }
+
+                return canvases;
+            }
+
             async function generateTranscriptPDF(filename, finish) {
-                const pages = document.querySelectorAll('[data-transcript-page]');
                 const jsPDF = window.jspdf?.jsPDF || window.jsPDF;
 
-                if (!pages.length || !jsPDF || typeof html2canvas === 'undefined') {
+                if (!jsPDF || typeof html2canvas === 'undefined') {
                     window.print();
                     finish();
                     return;
                 }
 
-                await prepareDocForCapture();
-
                 try {
+                    const canvases = await renderPagesAtFixedA4();
+                    if (!canvases.length) {
+                        window.print();
+                        return;
+                    }
+
                     const pdf = new jsPDF({
                         orientation: 'portrait',
                         unit: 'mm',
@@ -312,24 +358,13 @@
                         compress: true
                     });
 
-                    for (let i = 0; i < pages.length; i++) {
-                        const page = pages[i];
-                        const canvas = await html2canvas(page, {
-                            scale: 3,
-                            useCORS: true,
-                            allowTaint: true,
-                            backgroundColor: '#ffffff',
-                            logging: false
-                        });
-
-                        const imgData = canvas.toDataURL('image/jpeg', 0.94);
-
+                    canvases.forEach((canvas, i) => {
+                        const imgData = canvas.toDataURL('image/png', 1.0);
                         if (i > 0) {
                             pdf.addPage('a4', 'portrait');
                         }
-
-                        pdf.addImage(imgData, 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
-                    }
+                        pdf.addImage(imgData, 'PNG', 0, 0, 210, 297, undefined, 'FAST');
+                    });
 
                     pdf.save(filename);
                 } catch (err) {
@@ -376,32 +411,21 @@
                     `;
                     downloadImgBtn.disabled = true;
 
-                    await prepareDocForCapture();
-
-                    const studentName = '{{ Str::slug($student->name) }}' || 'student';
-                    const firstPage = document.querySelector('[data-transcript-page]') || doc;
-
-                    if (typeof html2canvas !== 'undefined' && firstPage) {
-                        html2canvas(firstPage, {
-                            scale: 3,
-                            useCORS: true,
-                            allowTaint: true,
-                            backgroundColor: '#ffffff',
-                            logging: false
-                        }).then(canvas => {
+                    try {
+                        const canvases = await renderPagesAtFixedA4();
+                        const firstCanvas = canvases[0];
+                        if (firstCanvas) {
+                            const studentName = '{{ Str::slug($student->name) }}' || 'student';
                             const link = document.createElement('a');
                             link.download = `academic-transcript-${studentName}.png`;
-                            link.href = canvas.toDataURL('image/png', 1.0);
+                            link.href = firstCanvas.toDataURL('image/png', 1.0);
                             document.body.appendChild(link);
                             link.click();
                             document.body.removeChild(link);
-                        }).catch(err => {
-                            console.error('Image generation error:', err);
-                        }).finally(() => {
-                            downloadImgBtn.innerHTML = originalText;
-                            downloadImgBtn.disabled = false;
-                        });
-                    } else {
+                        }
+                    } catch (err) {
+                        console.error('Image generation error:', err);
+                    } finally {
                         downloadImgBtn.innerHTML = originalText;
                         downloadImgBtn.disabled = false;
                     }

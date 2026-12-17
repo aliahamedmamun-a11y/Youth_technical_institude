@@ -21,6 +21,9 @@
     background: #ffffff;
     box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.38);
     font-family: 'Times New Roman', Times, serif !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: geometricPrecision;
 }
 
 .transcript-page * {
@@ -303,74 +306,20 @@
     object-fit: contain;
 }
 
-/* Fixed A4 desktop-equivalent clone during PDF/PNG export so mobile screens don't distort text */
-.ts-export-stage {
-    position: fixed;
-    left: -99999px;
-    top: 0;
-    width: 794px;
-    z-index: -1;
-    pointer-events: none;
-    background: #ffffff;
+/* Temporary full-width capture mode so mobile screens export at full desktop A4 width cleanly */
+.transcript-screen.is-exporting {
+    width: 1240px !important;
+    min-width: 1240px !important;
+    overflow: visible !important;
 }
 
-.ts-export-stage .transcript-page {
-    width: 794px !important;
-    height: 1123px !important;
-    aspect-ratio: auto !important;
+.transcript-screen.is-exporting .transcript-stack {
+    width: 1200px !important;
+    max-width: 1200px !important;
+}
+
+.transcript-screen.is-exporting .transcript-page {
     box-shadow: none !important;
-}
-
-.ts-export-stage .ts-field--serial {
-    font-size: 14.5px !important;
-}
-
-.ts-export-stage .ts-field--semester {
-    font-size: 13.5px !important;
-    padding: 2.5px 14px !important;
-}
-
-.ts-export-stage .transcript-student-info-box {
-    font-size: 14px !important;
-    gap: 2.5px !important;
-    line-height: 1.28 !important;
-}
-
-.ts-export-stage .ts-grading-title {
-    font-size: 11px !important;
-    padding: 2.5px 4px !important;
-}
-
-.ts-export-stage .ts-grading-table {
-    font-size: 9.2px !important;
-}
-
-.ts-export-stage .ts-grading-table th,
-.ts-export-stage .ts-grading-table td {
-    padding: 1.5px 3px !important;
-}
-
-.ts-export-stage .ts-table {
-    font-size: 14px !important;
-}
-
-.ts-export-stage .ts-table th,
-.ts-export-stage .ts-table td {
-    font-size: 13.5px !important;
-    padding: 6px 6px !important;
-}
-
-.ts-export-stage .ts-result-summary-box {
-    font-size: 13px !important;
-    margin-top: 8px !important;
-}
-
-.ts-export-stage .ts-result-summary-box td {
-    padding: 5px 8px !important;
-}
-
-.ts-export-stage .ts-published-date {
-    font-size: 9.5px !important;
 }
 
 .transcript-actions {
@@ -396,7 +345,6 @@
     }
 
     .transcript-actions,
-    .ts-export-stage,
     nav,
     header,
     footer,

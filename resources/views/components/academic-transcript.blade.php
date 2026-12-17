@@ -272,9 +272,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            const screen = document.querySelector('.transcript-screen');
             const doc = document.querySelector('.transcript-stack');
 
-            async function waitForImagesLoaded(container) {
+            async function waitForAssetsReady(container) {
                 const imgs = Array.from(container.querySelectorAll('img'));
                 await Promise.all(imgs.map((img) => {
                     if (img.complete && img.naturalWidth > 0) return Promise.resolve();
@@ -294,33 +295,28 @@
                 await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
             }
 
-            async function renderPagesAtFixedA4() {
-                const sourcePages = Array.from(document.querySelectorAll('[data-transcript-page]'));
-                if (!sourcePages.length || typeof html2canvas === 'undefined') {
+            async function captureAllPagesSharp() {
+                const pages = Array.from(document.querySelectorAll('[data-transcript-page]'));
+                if (!pages.length || typeof html2canvas === 'undefined') {
                     return [];
                 }
 
-                await waitForImagesLoaded(document);
+                await waitForAssetsReady(document);
 
-                const stage = document.createElement('div');
-                stage.className = 'ts-export-stage';
+                const prevScrollX = window.scrollX;
+                const prevScrollY = window.scrollY;
+                const wasExporting = screen ? screen.classList.contains('is-exporting') : false;
 
-                const clonedPages = sourcePages.map((page) => {
-                    const clone = page.cloneNode(true);
-                    stage.appendChild(clone);
-                    return clone;
-                });
-
-                document.body.appendChild(stage);
-                await waitForImagesLoaded(stage);
+                if (screen) {
+                    screen.classList.add('is-exporting');
+                }
+                await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
                 const canvases = [];
                 try {
-                    for (const page of clonedPages) {
+                    for (const page of pages) {
                         const canvas = await html2canvas(page, {
-                            width: 794,
-                            height: 1123,
-                            scale: 3,
+                            scale: 2,
                             useCORS: true,
                             allowTaint: true,
                             backgroundColor: '#ffffff',
@@ -329,7 +325,10 @@
                         canvases.push(canvas);
                     }
                 } finally {
-                    stage.remove();
+                    if (screen && !wasExporting) {
+                        screen.classList.remove('is-exporting');
+                    }
+                    window.scrollTo(prevScrollX, prevScrollY);
                 }
 
                 return canvases;
@@ -345,7 +344,7 @@
                 }
 
                 try {
-                    const canvases = await renderPagesAtFixedA4();
+                    const canvases = await captureAllPagesSharp();
                     if (!canvases.length) {
                         window.print();
                         return;
@@ -412,8 +411,8 @@
                     downloadImgBtn.disabled = true;
 
                     try {
-                        const canvases = await renderPagesAtFixedA4();
-                        const firstCanvas = canvases[0];
+                        const canvases = await captureAllPagesSharp();
+                        const firstCanvas = canvases[0] || null;
                         if (firstCanvas) {
                             const studentName = '{{ Str::slug($student->name) }}' || 'student';
                             const link = document.createElement('a');

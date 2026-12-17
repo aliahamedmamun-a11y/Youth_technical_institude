@@ -42,6 +42,27 @@
 
     $fallbackQr = $student->qr_code
         ?? 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' . urlencode(url()->current());
+
+    $pagesCollection = collect($pages ?? []);
+    $allWeightedPoints = 0;
+    $allCredits = 0;
+    foreach ($pagesCollection as $p) {
+        $subs = collect($p['subjects'] ?? []);
+        foreach ($subs as $s) {
+            if ($s && isset($s->grade_point) && $s->grade_point !== null && $s->grade_point !== '' && isset($s->credit) && (float) $s->credit > 0) {
+                $cr = (float) $s->credit;
+                $gp = (float) $s->grade_point;
+                $allWeightedPoints += ($cr * $gp);
+                $allCredits += $cr;
+            }
+        }
+    }
+
+    $computedCgpa = ($cumulativeGpa !== null && $cumulativeGpa !== '')
+        ? (float) $cumulativeGpa
+        : (($student->cgpa !== null && $student->cgpa !== '')
+            ? (float) $student->cgpa
+            : ($allCredits > 0 ? round($allWeightedPoints / $allCredits, 2) : null));
 @endphp
 
 @vite(['resources/css/app.css', 'resources/css/academic-transcript.css', 'resources/js/app.js'])
@@ -50,14 +71,22 @@
     <h1 class="sr-only">Academic transcript for {{ $student->name }}</h1>
 
     <div class="transcript-stack">
-        @foreach ($pages as $page)
+        @foreach ($pagesCollection as $page)
             @php
                 $result = $page['result'] ?? null;
+                $pageSubjects = collect($page['subjects'] ?? []);
                 $pageQr = $page['verificationQrCode'] ?? $fallbackQr;
                 $rawPubDate = $page['publishedAt'] ?? $result?->published_at ?? $student->publication_date ?? $student->created_at ?? now();
                 $formattedPubDate = $rawPubDate instanceof \Carbon\CarbonInterface
                     ? $rawPubDate->format('d M Y')
                     : \Illuminate\Support\Carbon::parse((string) $rawPubDate)->format('d M Y');
+
+                $semCredits = 0;
+                foreach ($pageSubjects as $sub) {
+                    if ($sub && isset($sub->credit) && (float) $sub->credit > 0) {
+                        $semCredits += (float) $sub->credit;
+                    }
+                }
             @endphp
 
             <article class="transcript-page" data-transcript-page aria-label="Academic transcript page {{ $loop->iteration }} of {{ $loop->count }} for {{ $student->name }}">
@@ -81,12 +110,11 @@
                     <div class="ts-row"><span class="ts-label">Technology</span><span class="ts-sep">:</span><span class="ts-val">{{ $student->course?->name ?? '—' }}</span></div>
                     <div class="ts-row"><span class="ts-label">Course Duration</span><span class="ts-sep">:</span><span class="ts-val">{{ $student->duration ?? $student->course?->duration ?? '—' }}</span></div>
                     <div class="ts-row"><span class="ts-label">Session</span><span class="ts-sep">:</span><span class="ts-val">{{ $result?->session ?? $student->session ?? '—' }}</span></div>
-                    <div class="ts-row"><span class="ts-label">Credit</span><span class="ts-sep">:</span><span class="ts-val">{{ $page['totalCredits'] ?? $result?->total_credit ?? '—' }}</span></div>
-                    <div class="ts-row"><span class="ts-label">Final CGPA</span><span class="ts-sep">:</span><span class="ts-val">{{ $cumulativeGpa !== null ? number_format((float) $cumulativeGpa, 2) : '—' }}</span></div>
+                    <div class="ts-row"><span class="ts-label">Credit</span><span class="ts-sep">:</span><span class="ts-val">{{ $page['totalCredits'] ?? $result?->total_credit ?? ($semCredits > 0 ? $semCredits : '—') }}</span></div>
+                    <div class="ts-row"><span class="ts-label">Final CGPA</span><span class="ts-sep">:</span><span class="ts-val">{{ $computedCgpa !== null ? number_format($computedCgpa, 2) : '—' }}</span></div>
                     <div class="ts-row"><span class="ts-label">Letter Grade</span><span class="ts-sep">:</span><span class="ts-val">{{ $letterGrade ?? $student->grade ?? '—' }}</span></div>
                 </div>
 
-                {{-- Grading System Box (Top Right) --}}
                 <aside class="ts-grading-box" aria-label="Grading System">
                     <div class="ts-grading-title">Grading System</div>
                     <table class="ts-grading-table">
@@ -121,30 +149,19 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @for ($rowIndex = 0; $rowIndex < 7; $rowIndex++)
-                                @php($subject = $page['subjects']->get($rowIndex))
+                            @foreach ($pageSubjects as $subject)
                                 <tr data-transcript-subject-row>
                                     <td>{{ $subject?->code ?? '' }}</td>
                                     <td style="text-align: left; padding-left: 12px;">{{ $subject?->title ?? '' }}</td>
-                                    <td>{{ $subject ? number_format((float) $subject->credit, 0) : '' }}</td>
+                                    <td>{{ isset($subject?->credit) && $subject->credit !== '' ? number_format((float) $subject->credit, 0) : '' }}</td>
                                     <td>{{ $subject?->grade ?? '' }}</td>
-                                    <td>{{ $subject?->grade_point !== null ? number_format((float) $subject->grade_point, 2) : '' }}</td>
+                                    <td>{{ isset($subject?->grade_point) && $subject->grade_point !== null && $subject->grade_point !== '' ? number_format((float) $subject->grade_point, 2) : '' }}</td>
                                 </tr>
-                            @endfor
-
-                            <tr class="ts-summary-row">
-                                <td colspan="3" style="text-align: right; padding-right: 12px; font-weight: 700;">{{ $page['semesterName'] ?? $result?->semester ?? '1st Semester' }} GPA</td>
-                                <td colspan="2" style="font-weight: 700; color: #000000; text-align: center;">{{ $result?->gpa !== null ? number_format((float) $result->gpa, 2) : ($cumulativeGpa !== null ? number_format((float) $cumulativeGpa, 2) : '—') }}</td>
-                            </tr>
-                            <tr class="ts-summary-row">
-                                <td colspan="3" style="text-align: right; padding-right: 12px; font-weight: 700;">Result</td>
-                                <td colspan="2" style="font-weight: 700; color: #000000; text-align: center;">{{ $page['outcome'] ?? ($result?->status === 'published' ? 'Passed' : ($result?->status ?? '—')) }}</td>
-                            </tr>
+                            @endforeach
                         </tbody>
                     </table>
                 </div>
 
-                {{-- Bottom Left QR Code & Result Published Date --}}
                 <div class="ts-bottom-left-meta">
                     <div class="ts-footer-qr">
                         <img src="{{ $pageQr }}" alt="Verification QR Code" crossorigin="anonymous" onerror="this.style.display='none';">
@@ -232,7 +249,7 @@
                         const canvas = await html2canvas(page, {
                             scale: 3,
                             useCORS: true,
-                            allowTaint: true,
+                            allowTaint: false,
                             backgroundColor: '#ffffff',
                             logging: false
                         });
@@ -300,7 +317,7 @@
                         html2canvas(firstPage, {
                             scale: 3,
                             useCORS: true,
-                            allowTaint: true,
+                            allowTaint: false,
                             backgroundColor: '#ffffff',
                             logging: false
                         }).then(canvas => {
